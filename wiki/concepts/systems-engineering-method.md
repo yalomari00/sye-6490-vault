@@ -77,4 +77,4 @@ design validation**, with feedback throughout.
 - in [[sye-6490]]: Chapter 3, §3.4. This is the core method the rest of the book applies phase by phase.
 
 ## Related
-- [[system-life-cycle]] · [[testing-and-unknowns]] · [[interfaces-and-interactions]] · [[mbse]]
+- [[system-life-cycle]] · [[testing-and-unknowns]] · [[interfaces-and-interactions]] · [[mbse]] · [[decision-analysis]] (trade-off steps) · [[risk-management]]

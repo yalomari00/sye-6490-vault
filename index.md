@@ -8,7 +8,7 @@ updated: 2026-11-17
 > Rules: [[AGENTS]] · Timeline: [[log]] · About the user: [[user-profile]]
 
 ## Projects
-- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for chapter notes; chapters 1–3 ingested (active)
+- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for notes on all 23 chapters (active)
 
 ## Decisions
 _none yet_
@@ -19,25 +19,49 @@ _none yet_
 - [[systems-engineering-viewpoint]] — whole-system advocacy, "art of the good enough", honest broker, 1-D/2-D/3-D roles (active)
 - [[systems-engineering-perspectives]] — systems thinking vs SE vs engineering systems, domains, V/spiral/waterfall/linear models (active)
 - [[systems-engineer-career]] — profession, INCOSE, career paths, SE traits, the "T" model (active)
-- [[mbse]] — model-based SE vs document-intensive SE; SysML, interfaces, automated trades (active)
 ### Ch 2 — Structure of complex systems
 - [[system-hierarchy]] — system/subsystem/component/subcomponent/part; SE and specialist domains overlap at components (active)
 - [[system-building-blocks]] — 4 functional classes (signal, data, material, energy), 23 elements; 6 component categories, 31 types (active)
 - [[system-environment]] — boundary criteria, operators are external, environment types, threats (active)
 - [[context-diagram]] — black-box diagram: external entities, labeled interactions, 5 flow types; car example (active)
 - [[interfaces-and-interactions]] — external/internal interfaces; connectors, isolators, converters; failures cluster at interfaces (active)
-- [[system-of-systems]] — SoS (7 traits), enterprise SE vs enterprise engineering, family of systems (active)
+- [[system-of-systems]] — SoS definition and traits (ch 2), plus ch 20: TSE vs SoS, directed/acknowledged/collaborative/virtual, Maier's attributes; enterprise; FoS (active)
 ### Ch 3 — System development process
 - [[system-life-cycle]] — DoD 5000.2, ISO/IEC 15288, NSPE; 3 stages and 8 phases with outputs (A-Spec, B-Spec) (active)
 - [[system-materialization]] — predecessor systems, stepwise materialization, changing participants, cumulative living documents (active)
 - [[systems-engineering-method]] — requirements analysis → functional definition → physical definition → design validation; MOE, risk, test principles, spiral (active)
 - [[testing-and-unknowns]] — T&E as design feedback, known unknowns vs unk-unks, the SE's view of testing (active)
+### Ch 4 — Management
+- [[managing-system-development]] — SE inside PM; WBS top-level elements, CPM, SEP vs SEMP (contents), design teams and IPTs (active)
+### Ch 5–8 — Concept development stage
+- [[needs-analysis]] — needs-driven vs technology-driven; operations analysis, objectives tree, CONOPS; direct and indirect feasibility validation (active)
+- [[system-requirements]] — concept exploration; requirement sources, elicitation→analysis→validation→documentation, 4 levels, MOE vs MOP, TSE vs Agile (active)
+- [[concept-definition]] — functional analysis and allocation; FBD, FFD, sequence diagrams; traceability gaps and over-allocation (active)
+- [[concept-evaluation]] — alternatives analysis, LP, affordability, program risk, semiquantitative documented trades, justifying the selection (active)
+### Ch 9–12 — Methods and tools
+- [[systems-architecting]] — functional/physical/allocated architectures; operational/logical/physical views; frameworks; to-be vs as-is (active)
+- [[mbse]] — model-based vs document-intensive SE; SysML (from UML); tools; MBSE across the life cycle (active)
+- [[decision-analysis]] — models and simulations (war games, HWIL), formal trade-off steps, MAUT, AHP, cost-benefit, QFD (active)
+- [[risk-management]] — likelihood × criticality, high/medium/low, risk cube, mitigation waterfall, mitigation options (active)
+### Ch 13–17 — Engineering development stage
+- [[advanced-development]] — the risk reduction phase; B-spec and development model; what needs development; TEMP; prototypes (active)
+- [[software-systems-engineering]] — embedded/intensive/data-intensive; how software differs; linear/incremental/evolutionary/agile; OOAD, UML; CMMI (active)
+- [[engineering-design]] — PDR→CDR, modular partitioning, RMA (MTBF, MTTR, availability), BITE, qualification testing, CM and CIs (active)
+- [[system-integration]] — sequential aggregation; top-down, bottom-up, big-bang; integration facilities (active)
+- [[test-and-evaluation]] — developmental testing vs OT&E, test team roles, human factors, TEMP, VCRM (test/analysis/demo/inspection), SoS testing (active)
+### Ch 18–19 — Post-development
+- [[production-phase]] — concurrent engineering, transition to production, production system architecting, CM integrity (active)
+- [[operation-and-support]] — installation and test, in-service support, software CM, P3I upgrades, operational feedback (active)
+### Ch 21–23 — Beyond the single system
+- [[enterprise-systems-engineering]] — ESE processes; exercises (thin, summary only) (active)
+- [[systems-security-engineering]] — 7 security questions, critical functional analysis, SSE across the life cycle (active)
+- [[future-of-systems-engineering]] — changes, disruptions, new domains, SE education (active)
 
 ## Lessons
 - [[print-to-pdf-image-only]] — "Microsoft Print to PDF" output has no text; check, then OCR with pdf.js + tesseract.js, or use Chrome "Save as PDF" (active)
 
 ## Tools
-- [[zybooks]] — course textbook platform; print view; how chapters get into raw/docs (active)
+- [[zybooks]] — course textbook platform; print view; image-only vs watermarked text prints (active)
 
 ## People
 _none yet_

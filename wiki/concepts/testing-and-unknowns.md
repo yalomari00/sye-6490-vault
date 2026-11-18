@@ -37,4 +37,4 @@ knowns as early as possible, because late surprises cost many times more.
 - in [[sye-6490]]: Chapter 3, §3.5. Exercise 3.7.4 asks about unproven space shuttle technology.
 
 ## Related
-- [[systems-engineering-method]] (design validation) · [[system-life-cycle]]
+- [[systems-engineering-method]] (design validation) · [[system-life-cycle]] · [[test-and-evaluation]] (Ch 17, full system T&E) · [[risk-management]]

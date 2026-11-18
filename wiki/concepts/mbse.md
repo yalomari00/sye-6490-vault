@@ -3,9 +3,9 @@ type: concept
 status: active
 created: 2026-11-17
 updated: 2026-11-17
-tags: [concept, systems-engineering, mbse, sysml]
+tags: [concept, systems-engineering, mbse, sysml, ch10]
 aliases: [MBSE, model-based systems engineering, SysML, DISE]
-sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md, raw/docs/C2.pdf, raw/docs/C2-ocr.md, raw/docs/C3.pdf, raw/docs/C3-ocr.md]
+sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md, raw/docs/C2.pdf, raw/docs/C2-ocr.md, raw/docs/C3.pdf, raw/docs/C3-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 10 Model Based Systems engineering (MBSE).pdf)"]
 ---
 # Model-based systems engineering (MBSE)
 
@@ -31,8 +31,24 @@ purpose-built languages and tools such as **SysML**. INCOSE treats it as the des
 - **Trade studies (Ch 3):** MBSE supports automated trades because the model exchanges data
   directly with simulation and analysis tools.
 
+## Ch 10 — MBSE in depth
+- **Why MBSE:** growing complexity is moving SE from documents to models. Information lives in a
+  **single authoritative data store**, so everyone sees one synchronized description instead of
+  documents that drift out of alignment.
+- **SysML** is the current language. It borrows heavily from **UML** and adds system-specific
+  diagrams such as the **requirements diagram, block definition diagram and parametric diagram**.
+- **Tools:**
+  - Advantages: easy exchange of products, configuration control, design interoperability across the team.
+  - Disadvantages: the cost and time to gain and keep tool proficiency, and getting stakeholders and partners to accept the approach.
+- **MBSE across the life cycle:**
+  - Early phases: capabilities, objectives, system context.
+  - Architecture development: automated trade studies, requirements compliance, derived work products.
+  - Testing: architectures, test procedures, test infrastructure.
+  - Operations and maintenance: requirements, test results, interfaces, properties.
+  - Retirement and disposal: components that need secure disposal, failure and warranty analysis.
+
 ## How we use it
-- in [[sye-6490]]: it comes up in chapters 1–3, and a later chapter covers it in depth
+- in [[sye-6490]]: it comes up in chapters 1–3, and Chapter 10 covers it in depth
 
 ## Related
 - [[context-diagram]] · [[interfaces-and-interactions]] · [[systems-engineering-method]]

@@ -26,3 +26,8 @@ activities", which are inline quiz questions.
   tiles with no text, so the files need OCR before an agent can read them. See [[print-to-pdf-image-only]].
 - In the OCR text, the quiz answer selections in participation activities are sometimes visible
   (©) and sometimes garbled. Treat them as hints, not verified answers.
+- **Text-layer prints carry a per-account watermark.** The Winter 2025 chapter PDFs in the zip have
+  the account holder's name and zyBooks ID stamped diagonally on every page. `pdftotext` mixes the
+  watermark letters into nearby lines, garbling words and headings such as "Summary". Strip the
+  watermark lines before reading, find sections by the "N.x Problems" heading, and **never copy
+  the watermark name into the vault**.
