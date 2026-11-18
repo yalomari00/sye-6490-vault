@@ -45,3 +45,8 @@ type: log
 - agent: claude-code
 - what: Read the full trimmed text of ch 4–8 and added "Deeper notes (full text)" sections to managing-system-development, needs-analysis, system-requirements, concept-definition and concept-evaluation. Ch 9–23 still to do.
 - pages: [[managing-system-development]], [[needs-analysis]], [[system-requirements]], [[concept-definition]], [[concept-evaluation]]
+
+## [2026-11-17 20:15] checkpoint | sye-6490 | Deepening chapter pages: ch 9–12 done
+- agent: claude-code
+- what: Added full-text "Deeper notes" to systems-architecting (with DoDAF restored: 8 viewpoints, 52 views, now UAF), mbse (ch 10), decision-analysis (ch 11, including the hospital trade-study numbers) and risk-management (ch 12, including the criticality scale and quantification examples). Ch 13–23 still to do.
+- pages: [[systems-architecting]], [[mbse]], [[decision-analysis]], [[risk-management]]
