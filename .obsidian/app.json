@@ -1,0 +1,9 @@
+{
+  "attachmentFolderPath": "raw/assets",
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false,
+  "showFrontmatter": true,
+  "propertiesInDocument": "visible",
+  "readableLineLength": true
+}

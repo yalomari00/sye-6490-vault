@@ -1,0 +1,6 @@
+{ "items": [
+  { "type": "file", "path": "index.md", "title": "Index" },
+  { "type": "file", "path": "log.md", "title": "Log" },
+  { "type": "file", "path": "AGENTS.md", "title": "Rules" },
+  { "type": "file", "path": "wiki/user-profile.md", "title": "User profile" }
+] }
