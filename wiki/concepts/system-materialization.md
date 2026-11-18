@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch3]
 aliases: [materialization, predecessor system, participants, living documents]
-sources: [raw/docs/C3.pdf]
+sources: [raw/docs/C3.pdf, raw/docs/C3-ocr.md]
 ---
 # Evolutionary characteristics: predecessor, materialization, participants, specifications
 

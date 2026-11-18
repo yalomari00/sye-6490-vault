@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, career, ch1]
 aliases: [T model, SE career path, INCOSE]
-sources: [raw/docs/C1.pdf]
+sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md]
 ---
 # Systems engineer as a profession and career
 

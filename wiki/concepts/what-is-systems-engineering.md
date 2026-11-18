@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch1]
 aliases: [systems engineering definition, SE]
-sources: [raw/docs/C1.pdf]
+sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md]
 ---
 # What is systems engineering
 

@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch2]
 aliases: [system levels, subsystem component subcomponent part, knowledge domains]
-sources: [raw/docs/C2.pdf]
+sources: [raw/docs/C2.pdf, raw/docs/C2-ocr.md]
 ---
 # Hierarchy of complex systems
 

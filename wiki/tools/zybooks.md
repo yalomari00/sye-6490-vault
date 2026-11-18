@@ -19,6 +19,7 @@ activities", which are inline quiz questions.
 
 ## How we use it
 - in [[sye-6490]]: the user prints each chapter to PDF and drops it into `raw/docs/` for ingest.
+- OCR text sits beside each PDF as `raw/docs/C<n>-ocr.md`.
 
 ## Gotchas
 - **"Microsoft Print to PDF" produces image-only PDFs.** Each page becomes thousands of tiny JPEG

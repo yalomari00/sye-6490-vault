@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch2]
 aliases: [SoS, SoSE, enterprise systems engineering, family of systems, FoS]
-sources: [raw/docs/C2.pdf]
+sources: [raw/docs/C2.pdf, raw/docs/C2-ocr.md]
 ---
 # System of systems, enterprise and family of systems
 

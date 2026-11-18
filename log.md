@@ -30,3 +30,8 @@ type: log
 - agent: claude-code
 - what: C1–C3 had no text layer, and pdftoppm and Python are missing. With the user's OK, installed pdfjs-dist, @napi-rs/canvas and tesseract.js in the session scratchpad (not the vault) and OCR'd all 108 pages. Recorded the check, the working pipeline, and the advice to use Chrome "Save as PDF" instead. The OCR text was not saved to raw/.
 - pages: [[print-to-pdf-image-only]], [[zybooks]], [[user-profile]]
+
+## [2026-11-17 18:15] ingest | sye-6490 | Saved OCR text for C1–C3
+- agent: claude-code
+- what: With the user's OK, added raw/docs/C1-ocr.md, C2-ocr.md and C3-ocr.md: the full OCR text of each PDF, with frontmatter citing the PDF and the OCR method. Added them to the chapter pages' sources and noted them on the hub, lesson and tool pages.
+- pages: [[sye-6490]], [[print-to-pdf-image-only]], [[zybooks]]

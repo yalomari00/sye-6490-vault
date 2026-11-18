@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch3]
 aliases: [SE method, SE process, requirements analysis, functional definition, physical definition, design validation, spiral model, MOE]
-sources: [raw/docs/C3.pdf]
+sources: [raw/docs/C3.pdf, raw/docs/C3-ocr.md]
 ---
 # The systems engineering method
 

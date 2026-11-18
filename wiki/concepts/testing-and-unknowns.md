@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch3, testing]
 aliases: [T&E, known unknowns, unknown unknowns, unk-unks]
-sources: [raw/docs/C3.pdf]
+sources: [raw/docs/C3.pdf, raw/docs/C3-ocr.md]
 ---
 # Testing throughout development, and unknowns
 

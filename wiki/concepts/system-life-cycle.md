@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch3]
 aliases: [SE life cycle, DoD 5000.2, ISO/IEC 15288, NSPE model, life cycle phases]
-sources: [raw/docs/C3.pdf]
+sources: [raw/docs/C3.pdf, raw/docs/C3-ocr.md]
 ---
 # System life cycle
 

@@ -5,7 +5,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [concept, systems-engineering, ch1]
 aliases: [systems thinking, engineering systems, SE domains, SE process models]
-sources: [raw/docs/C1.pdf]
+sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md]
 ---
 # Perspectives of systems engineering
 

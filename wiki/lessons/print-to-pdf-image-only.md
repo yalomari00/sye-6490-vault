@@ -25,6 +25,7 @@ Windows "Microsoft Print to PDF" rasterized the browser page into image tiles in
   - Render each page at scale 2 with `pdfjs-dist/legacy/build/pdf.mjs` onto a `@napi-rs/canvas`.
   - Run `tesseract.js` (`eng`) on each PNG.
   - About 37k words of clean text came out of 108 pages in a few minutes.
+  - Save the text next to the PDF as `raw/docs/<name>-ocr.md`, in a `text` code block under frontmatter that cites the PDF, so Obsidian can search it.
 - The npm install needs the user's OK. Auto mode blocked it once until the user approved it.
 
 **Better for the user:** in Chrome, use Print → **"Save as PDF"** rather than "Microsoft Print to
