@@ -50,3 +50,8 @@ type: log
 - agent: claude-code
 - what: Added full-text "Deeper notes" to systems-architecting (with DoDAF restored: 8 viewpoints, 52 views, now UAF), mbse (ch 10), decision-analysis (ch 11, including the hospital trade-study numbers) and risk-management (ch 12, including the criticality scale and quantification examples). Ch 13–23 still to do.
 - pages: [[systems-architecting]], [[mbse]], [[decision-analysis]], [[risk-management]]
+
+## [2026-11-17 21:10] checkpoint | sye-6490 | Deepening chapter pages: ch 13–16 done
+- agent: claude-code
+- what: Added full-text "Deeper notes" to advanced-development, software-systems-engineering (life-cycle models, OOAD/UML, CMMI levels, NDIA issues), engineering-design (PDR/CDR products, reliability, availability and redundancy math, CM baselines; the "baselines garbled" caveat removed now that the full text confirms functional, allocated and product) and system-integration. Ch 17–23 still to do.
+- pages: [[advanced-development]], [[software-systems-engineering]], [[engineering-design]], [[system-integration]]
