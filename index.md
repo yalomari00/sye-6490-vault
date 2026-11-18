@@ -8,7 +8,7 @@ updated: 2026-11-17
 > Rules: [[AGENTS]] · Timeline: [[log]] · About the user: [[user-profile]]
 
 ## Projects
-- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for notes on all 23 chapters (active)
+- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for full-text notes on all 23 chapters (active)
 
 ## Decisions
 _none yet_
@@ -53,7 +53,7 @@ _none yet_
 - [[production-phase]] — concurrent engineering, transition to production, production system architecting, CM integrity (active)
 - [[operation-and-support]] — installation and test, in-service support, software CM, P3I upgrades, operational feedback (active)
 ### Ch 21–23 — Beyond the single system
-- [[enterprise-systems-engineering]] — ESE processes; exercises (thin, summary only) (active)
+- [[enterprise-systems-engineering]] — ESE definition, 4 context questions, 5 processes, Nightingale's 7 principles, domains, challenges (active)
 - [[systems-security-engineering]] — 7 security questions, critical functional analysis, SSE across the life cycle (active)
 - [[future-of-systems-engineering]] — changes, disruptions, new domains, SE education (active)
 

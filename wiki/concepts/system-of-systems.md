@@ -60,6 +60,61 @@ A **family of systems (FoS)** is a grouping that adds no new capability.
 - **SoS testing:** see [[test-and-evaluation]].
 - **Enterprise SE (Ch 21):** see [[enterprise-systems-engineering]].
 
+## Deeper notes (full text, Ch 20)
+- **Why SoS:** the environment (threats, competitors, physics, policy, communities) changes faster
+  than individual systems can, and building a new tailored system is prohibitively expensive. So
+  **combine complementary capabilities** from existing systems. Their owners may not share your
+  objectives and **must be persuaded** that collaborating serves them too.
+  - **Defense example:** service- and domain-specific systems operating near each other can collaborate through a **common interface and procedures**, without building new systems.
+- **TSE vs SoS, in more detail:**
+  - **Scope:** a single system's scope is stable unless threats, users or missions change. An SoS's scope keeps changing as constituents join, change or leave; their individual life cycles shift SoS behavior; and maturing threats hit some constituents more than others.
+  - **Requirements:** formal and stakeholder-derived for a single system, with agreed growth margins. For an SoS they're informal (except a directed SoS) and constituent priorities often win, giving a suboptimal SoS unless persuaded.
+    - **SoS funding often covers only the interfaces**, treating constituents as black boxes.
+    - **Fig. 20.2.1:** legacy systems bring their requirements; new systems add or duplicate capabilities, some inside and some outside the SoS scope.
+    - SoS requirements relate more to **mission objectives** (activity 20.2.1).
+  - **Architecture:** relies on interfaces and the hope that one system's outputs are usable inputs to another. Use common interfaces and standards, or fund constituents to adapt. Update it continually, and keep **backward compatibility**.
+    - **Fig. 20.2.2:** legacy interfaces 1–2 and 1–3 exist; 2–3 must be built; a new system 4 needs new interfaces.
+  - **Testing:** who's in charge, who owns the data, who pays, who sets priority against other test events?
+    - Some SoS outgrow any single range (Earth as the testbed).
+    - **Classified or proprietary data** can't be shared with collaborators or competitors.
+    - Configuration control struggles as constituents mature.
+  - **Acquisition:** a single program office controls resources. An SoS usually has no formal program (except directed). An acknowledged SoS has some oversight and **a few resources to encourage** complementary development.
+- **Table 20.2.1:**
+  - Fixed boundaries vs boundaries that change with mission and constituents.
+  - A stable environment vs one in continual change.
+  - A familiar user community vs varied users with conflicting views.
+  - Stable requirements vs reliance on constituent requirements.
+  - Decomposable functions vs functions allocated to constituents.
+  - A clear management structure vs a **high potential for conflicting objectives**.
+  - Known testing vs multiple ranges with conflicts over data, control and interpretation.
+  - Formal acquisition vs informal acquisition.
+- **SoS examples by domain (Table 20.3.1):**
+  - Defense: Air Operations Center (mission planning), **Ballistic Missile Defense** (sensors, battle management, interceptors).
+  - Science: **Global Earth Observation System of Systems**.
+  - Healthcare: National Health Information Network; hospitals, emergency services, pharmacy and billing as end-to-end care.
+  - Transportation: **NextGen**.
+  - Finance: the global financial system.
+  - Energy: sustainable residential energy (heating, CO2); petroleum production, logistics and distribution.
+  - Space: **ISS**.
+- **CAS view:** SoS behavior may be unpredictable from constituent analysis until it operates.
+- **Challenges (§20.5):**
+  - **External:** new threats, competitor strategy, changing user needs and sponsorship.
+  - **Internal:** constituents leave or join; policies and interfaces change with individual strategies.
+  - **Ring and Madni (2005):**
+    - Growing scope and complexity, with uncertain behavior.
+    - A larger **"response surface"** for errors and malicious attacks, through interdependencies.
+    - Unfamiliar terms and cultures make warnings harder to spot.
+    - **Unintended consequences** when one system changes, from ignorance, miscalculation or self-interest.
+  - **Keating and Katina (2011):** SoSE isn't just extrapolated TSE.
+    - Needs a holistic, multi-perspective view: human, social, policy, organizational, managerial.
+    - More technical rigor, supplemented by philosophical, axiomatic and theoretical approaches.
+    - A clearer definition of SoSE responsibilities and qualifications.
+  - **Who's in charge?** Without a directed SoS there's no clear lead. Candidates: whoever performs most of a mission thread, whoever does the most critical activities or interfaces (subjective), or whoever pays most.
+  - **Interfaces and upgrades:**
+    - Individual upgrades don't necessarily improve the SoS. They strain SoS configuration control, and **non-backward-compatible upgrades can badly degrade the whole**.
+    - **Share upgrade roadmaps often.**
+  - **Interoperability:** technical data and format exchange comes first, but **procedural and interpretive differences** (for example between military services) can make technically correct exchanges meaningless. Communicate about terminology and expected performance.
+
 ## How we use it
 - in [[sye-6490]]: Chapter 2, §2.6, and Chapter 20 in depth.
 
