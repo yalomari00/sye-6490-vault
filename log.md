@@ -60,3 +60,8 @@ type: log
 - agent: claude-code
 - what: Read the full text of every chapter from 4 to 23 (trimmed of watermark, quiz widgets and exercises) and added a "Deeper notes (full text)" section to each of the 20 chapter pages: worked examples, numbers, frameworks, checklists and case studies. Corrections made along the way: DoDAF restored on systems-architecting (the full text covers it in depth; TOGAF and C4ISR are the early frameworks), and the engineering-design baselines caveat replaced with the confirmed functional, allocated and product baselines. Updated the hub status and the index wording. Figures and some tables were garbled in extraction and are flagged on the hub.
 - pages: [[sye-6490]], [[managing-system-development]], [[needs-analysis]], [[system-requirements]], [[concept-definition]], [[concept-evaluation]], [[systems-architecting]], [[mbse]], [[decision-analysis]], [[risk-management]], [[advanced-development]], [[software-systems-engineering]], [[engineering-design]], [[system-integration]], [[test-and-evaluation]], [[production-phase]], [[operation-and-support]], [[system-of-systems]], [[enterprise-systems-engineering]], [[systems-security-engineering]], [[future-of-systems-engineering]]
+
+## [2026-11-19 13:45] handoff | sye-6490 | Vault state and next ingest (C4–C23 OCR)
+- agent: claude-code
+- what: Context was filling up, so I wrote a handoff. Ch 1–23 are covered, with ch 4–23 deepened from the Winter 2025 zip. The user added C4–C23.pdf on 2026-11-19: image-only and not yet ingested. The next session should OCR them (with the user's OK), save the OCR text, reconcile any Spring 2026 differences, and fix the tables that were garbled in extraction.
+- pages: [[2026-11-19-sye-6490-vault-state-and-next-ingest]], [[sye-6490]]

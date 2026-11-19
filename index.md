@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-11-19
 ---
 # Agent Vault — Index
 
@@ -67,4 +67,4 @@ _none yet_
 _none yet_
 
 ## Handoffs
-_none yet_
+- [[2026-11-19-sye-6490-vault-state-and-next-ingest]] — AgentVault3 state, and the next step: OCR and ingest of the image-only C4–C23 prints (active)
