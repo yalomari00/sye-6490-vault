@@ -10,7 +10,7 @@ to: next agent or session working in AgentVault3
 ---
 # Handoff — SYE 6490 vault state and the next ingest (C4–C23 OCR)
 
-> Updated 2026-11-19: **done.** Steps 1–4 were completed the same day. The npm packages were already installed in the earlier session's scratchpad, so no new install was needed. The OCR text is in `raw/docs/C4-ocr.md`–`C23-ocr.md`, the text matches Winter 2025, and the garbled tables were fixed. Step 5 (wiring AgentVault3 into the global configs) is still open. See [[sye-6490]] and `log.md`.
+> Updated 2026-11-19: **done.** Steps 1–4 were completed the same day. The npm packages were already installed in the earlier session's scratchpad, so no new install was needed. The OCR text is in `raw/docs/C4-ocr.md`–`C23-ocr.md`, the text matches Winter 2025, and the garbled tables were fixed. Step 5: the user decided on 2026-11-19 to **keep AgentVault3 standalone**, so it is not wired into the global configs. See [[sye-6490]] and `log.md`.
 
 ## Goal
 Keep AgentVault3 as the study wiki for the user's Spring 2026 systems engineering course
