@@ -2,7 +2,7 @@
 type: lesson
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [lesson, pdf, ocr, windows]
 project: "[[sye-6490]]"
 ---
@@ -33,6 +33,11 @@ PDF". That keeps a text layer and skips OCR.
 
 **Don't:** try to rebuild pages from the embedded JPEG tiles by hand. The tiles need
 content-stream positioning, which amounts to writing a PDF renderer.
+
+## Update 2026-11-19
+- C4–C23 (577 pages) went through the same pipeline in four parallel lanes, in about an hour. The old scratchpad's `node_modules` was still there and was reused.
+- **The user's own zyBooks watermark gets OCR'd.** It is faint, and its name and ID number leak into a few lines. Strip lines matching the name, or `zyBooks <date> <time> PST <id>`, before saving the text into the vault (rule R6, no ID numbers).
+- `run.mjs` keeps the page PNGs, so reading a PNG with the Read tool is the reliable way to recover tables. OCR loses the column positions.
 
 ## Related
 - [[zybooks]] · [[sye-6490]]

@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch12]
 aliases: [risk cube, risk likelihood, risk criticality, risk mitigation waterfall, risk management plan]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 12 risk management.pdf)"]
+sources: [raw/docs/C12.pdf, raw/docs/C12-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 12 risk management.pdf)"]
 ---
 # Risk management (Ch 12)
 
@@ -105,6 +105,36 @@ investment rises, and each risk is judged by **likelihood × criticality**.
   - Two of four records computers down (C1 at 50%) reduces service from 100% to **97.5%**. Plotted with a ~3% likelihood, that's **low** on the risk cube.
   - **Lighting (C7)** at 0% drops the process to **50%**. A portable-light mitigation restoring C7 to 25% brings it back to **62.5%**. This quantifies what a mitigation is worth.
   - Vet the weights with SMEs, and use use cases, activity diagrams or simulation.
+  - **The full Table 12.4.1 weights** (recovered 2026-11-19 from the Spring 2026 print):
+
+    | Function | Weight in M1 | Depends on |
+    |---|---|---|
+    | F1 Check-in patients | 10% | C1, C7, C8 |
+    | F2 Screen patients | 10% | C2, C7 |
+    | F3 Refer patient to provider | 20% | C3, C7 |
+    | F4 Refer patient to treatment | 30% | C4, C7 |
+    | F5 Perform X-ray scan | 10% | C6, C7, C9 |
+    | F6 Collect supplies at pharmacy | 10% | C5, C7, C8 |
+    | F7 Check-out patients | 10% | C1, C7, C8 |
+
+    | Component | Weight within each function it supports | Supports |
+    |---|---|---|
+    | C1 Patient records computer | 25% | F1, F7 |
+    | C2 Screening station | 50% | F2 |
+    | C3 Provider station | 50% | F3 |
+    | C4 Treatment station | 50% | F4 |
+    | C5 Pharmacy | 25% | F6 |
+    | C6 X-ray room | 25% | F5 |
+    | C7 Lighting | 50% | F1–F7 |
+    | C8 Network connection | 25% | F1, F6, F7 |
+    | C9 Dedicated power supply | 25% | F5 |
+
+  - **How the numbers roll up:** function status = Σ (component status × component weight); process status
+    M1 = Σ (function status × function weight). The book's "node status" column is status × weight.
+    - **C1 at 50%:** F1 and F7 drop to 87.5 (shown as 88), each contributing 8.8 instead of 10, so M1 = **97.5%** (Table 12.4.2).
+    - **C7 at 0%:** every function drops to 50, so M1 = **50%** (Table 12.4.3). The book gives lighting a **20% failure probability**, from the designer's spec and MTBF.
+    - **C7 at 25% (portable lights with their own generator):** every function is at 62.5, so M1 = **62.5%** (Table 12.4.4).
+  - **Likelihood from availability:** MTBF 600 h, MTTR 20 h, so A = 600/620 = 0.967 and P(computer failure) = 1 − A = **0.033 (3.3%)**.
 
 ## How we use it
 - in [[sye-6490]]: Chapter 12

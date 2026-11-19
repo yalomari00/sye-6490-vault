@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch13]
 aliases: [advanced development phase, risk reduction phase, B-spec, TEMP, prototyping, development model]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 13 Advanced Development.pdf)"]
+sources: [raw/docs/C13.pdf, raw/docs/C13-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 13 Advanced Development.pdf)"]
 ---
 # Advanced development (Ch 13)
 

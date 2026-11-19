@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch16]
 aliases: [integration phase, top-down, bottom-up, big-bang integration, integration facilities]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 16 System Intergration.pdf)"]
+sources: [raw/docs/C16.pdf, raw/docs/C16-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 16 System Intergration.pdf)"]
 ---
 # System integration (Ch 16)
 

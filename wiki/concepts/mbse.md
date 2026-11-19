@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, mbse, sysml, ch10]
 aliases: [MBSE, model-based systems engineering, SysML, DISE]
-sources: [raw/docs/C1.pdf, raw/docs/C1-ocr.md, raw/docs/C2.pdf, raw/docs/C2-ocr.md, raw/docs/C3.pdf, raw/docs/C3-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 10 Model Based Systems engineering (MBSE).pdf)"]
+sources: [raw/docs/C10.pdf, raw/docs/C10-ocr.md, raw/docs/C1.pdf, raw/docs/C1-ocr.md, raw/docs/C2.pdf, raw/docs/C2-ocr.md, raw/docs/C3.pdf, raw/docs/C3-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 10 Model Based Systems engineering (MBSE).pdf)"]
 ---
 # Model-based systems engineering (MBSE)
 

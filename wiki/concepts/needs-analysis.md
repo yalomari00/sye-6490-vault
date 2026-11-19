@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch5]
 aliases: [originating a new system, needs analysis phase, CONOPS, objectives tree, feasibility]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 5 Originating a new system.pdf)"]
+sources: [raw/docs/C5.pdf, raw/docs/C5-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 5 Originating a new system.pdf)"]
 ---
 # Needs analysis: originating a new system (Ch 5)
 

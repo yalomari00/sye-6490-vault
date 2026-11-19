@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch4]
 aliases: [WBS, SEMP, SEP, CPM, IPT, project management]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 4 Managing system development.pdf)"]
+sources: [raw/docs/C4.pdf, raw/docs/C4-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 4 Managing system development.pdf)"]
 ---
 # Managing system development (Ch 4)
 

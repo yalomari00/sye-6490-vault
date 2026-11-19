@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch6]
 aliases: [concept exploration, performance requirements, MOE, MOP, requirements development]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 6 Developing the system requirements.pdf)"]
+sources: [raw/docs/C6.pdf, raw/docs/C6-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 6 Developing the system requirements.pdf)"]
 ---
 # Developing the system requirements: concept exploration (Ch 6)
 

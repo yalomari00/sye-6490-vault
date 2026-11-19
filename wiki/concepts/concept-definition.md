@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch7]
 aliases: [concept definition, functional analysis, FBD, FFD, sequence diagram, traceability]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 7 concept exploration part 1.pdf)"]
+sources: [raw/docs/C7.pdf, raw/docs/C7-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 7 concept exploration part 1.pdf)"]
 ---
 # Concept definition: functional analysis and allocation (Ch 7)
 

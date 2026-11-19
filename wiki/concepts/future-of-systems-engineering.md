@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch23]
 aliases: [future of SE, disruptions, SE education]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 23 Future of systems engineering.pdf)"]
+sources: [raw/docs/C23.pdf, raw/docs/C23-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 23 Future of systems engineering.pdf)"]
 ---
 # The future of systems engineering (Ch 23)
 

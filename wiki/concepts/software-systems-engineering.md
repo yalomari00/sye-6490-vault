@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch14]
 aliases: [software SE, software life cycle, OOAD, UML, CMMI, embedded vs software-intensive]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 14 Software Systems Engineering.pdf)"]
+sources: [raw/docs/C14.pdf, raw/docs/C14-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 14 Software Systems Engineering.pdf)"]
 ---
 # Software systems engineering (Ch 14)
 

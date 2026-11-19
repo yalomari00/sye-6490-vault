@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch8]
 aliases: [concept evaluation, concept selection, alternatives analysis, affordability]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 8 concept exploration part 2.pdf)"]
+sources: [raw/docs/C8.pdf, raw/docs/C8-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 8 concept exploration part 2.pdf)"]
 ---
 # Evaluating and selecting the system concept (Ch 8)
 

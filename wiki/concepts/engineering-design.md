@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch15]
 aliases: [engineering design phase, PDR, CDR, RMA, MTBF, MTTR, availability, configuration management, baselines, CI]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 15 Engineering Design.pdf)"]
+sources: [raw/docs/C15.pdf, raw/docs/C15-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 15 Engineering Design.pdf)"]
 ---
 # Engineering design (Ch 15)
 
@@ -160,6 +160,15 @@ requirements, with consistent internal and external interfaces. This is where th
     - **Functional:** system functional specifications from concept definition.
     - **Allocated:** validated allocation of functions to CIs, as development specs for each CI.
     - **Product:** detailed design specs: product, process and material specs plus drawings.
+    - **Table 15.6.1** (recovered 2026-11-19 from the Spring 2026 print):
+
+      | Baseline | Phase defined | Spec type | Characteristics | Element specified |
+      |---|---|---|---|---|
+      | Functional | Concept definition | A | Functional specifications | System |
+      | Allocated | Engineering design | B | Development specifications | Configuration item |
+      | Product | Engineering design | C, D, E | Product, process specifications | Configuration item |
+
+    - The functional baseline is the **input to advanced development**. Both the allocated and product baselines specify CIs.
   - **Interface management:** **interface configuration working groups (ICWGs)** with technical knowledge and authority, and **formal sign-off on ICDs** that are specific enough for each developer to design and test independently.
   - **Change control:** flexibility early, to exploit new technology, but every change ripples. **The design is frozen after the CDR.**
     - Changes are classed by system or program impact: cost, schedule, interfaces, safety, performance, reliability.

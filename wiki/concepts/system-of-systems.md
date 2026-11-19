@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch2, ch20]
 aliases: [SoS, SoSE, enterprise systems engineering, family of systems, FoS, directed acknowledged collaborative virtual SoS]
-sources: [raw/docs/C2.pdf, raw/docs/C2-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 20 system of systems engineering.pdf)"]
+sources: [raw/docs/C20.pdf, raw/docs/C20-ocr.md, raw/docs/C2.pdf, raw/docs/C2-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 20 system of systems engineering.pdf)"]
 ---
 # System of systems, enterprise and family of systems
 

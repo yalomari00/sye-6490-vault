@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch9]
 aliases: [architecture, architecture frameworks, functional physical allocated architecture, DoDAF, TOGAF, UAF, architecture views]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 9 Systems architecting.pdf)"]
+sources: [raw/docs/C9.pdf, raw/docs/C9-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 9 Systems architecting.pdf)"]
 ---
 # Systems architecting (Ch 9)
 
@@ -57,6 +57,22 @@ and a set of **views**.
     - A multi-function component is a single point of failure.
     - Several components on one function means either cooperation (which may depend on timing and sequence) or redundancy (spares).
     - **No function may be left unallocated, and every component must have a function.** Otherwise rework the functional or physical architecture.
+  - **Table 9.2.1 and Fig 9.2.3, the full allocation** (recovered 2026-11-19 from the Spring 2026 print; the table cuts off after P6, so P7–P8 come from the figure):
+
+    | Component | Functions (rate) |
+    |---|---|
+    | P1 Voltage inverter | F1 Invert voltage (60 Hz) |
+    | P2 Strip reference electrode | F2 Apply negative voltage (60 Hz) |
+    | P3 Reference electrode | F6 Provide reference voltage (60 Hz) |
+    | P4 Test strip | F3 Accept glucose solution (**1 second**), F4 Accept negative voltage (60 Hz), F5 Generate electrical current (60 Hz) |
+    | P5 Transimpedance amplifier | F7 Convert current to voltage (60 Hz) |
+    | P6 Operational amplifier | F8 Amplify signal (60 Hz) |
+    | P7 Low-pass filter | F9 Filter noise |
+    | P8 User interface | F10 Read voltage, F11 Consult look-up table, F12 Provide glucose reading |
+
+    - Physical connections (Fig 9.2.2): P1–P2–P4–P5, P5–P3, P5–P6–P7–P8.
+    - Function flow (Fig 9.2.3): F1 → F2 → F4 (with F3 → F4) → F5 → F7 → F6 and F8 → F9 → F10 → F11 → F12.
+    - So P4 and P8 are the multi-function components here.
 - **Frameworks (§9.3):**
   - Early ones: **C4ISR** (DoD) and **TOGAF** (The Open Group, commercial). Both now have enterprise editions.
   - Others: Zachman, MODAF, FEAF, NAF, TEAF, IAF, PERAF.

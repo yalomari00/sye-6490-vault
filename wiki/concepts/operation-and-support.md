@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch19]
 aliases: [operations and support, installation and test, in-service support, upgrades, P3I, logistics]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (chapter 19 operation and support.pdf)"]
+sources: [raw/docs/C19.pdf, raw/docs/C19-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (chapter 19 operation and support.pdf)"]
 ---
 # Operation and support (Ch 19)
 

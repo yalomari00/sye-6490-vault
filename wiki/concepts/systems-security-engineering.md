@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch22]
 aliases: [SSE, security engineering, cyber security, critical functions analysis]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (chapter 22 Systems Security Engineering.pdf)"]
+sources: [raw/docs/C22.pdf, raw/docs/C22-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (chapter 22 Systems Security Engineering.pdf)"]
 ---
 # Systems security engineering (Ch 22)
 

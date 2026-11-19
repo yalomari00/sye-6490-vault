@@ -8,7 +8,7 @@ updated: 2026-11-19
 > Rules: [[AGENTS]] · Timeline: [[log]] · About the user: [[user-profile]]
 
 ## Projects
-- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for full-text notes on all 23 chapters (active)
+- [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for notes on all 23 chapters, with OCR text of the Spring 2026 prints C1–C23 (active)
 
 ## Decisions
 _none yet_
@@ -58,7 +58,7 @@ _none yet_
 - [[future-of-systems-engineering]] — changes, disruptions, new domains, SE education (active)
 
 ## Lessons
-- [[print-to-pdf-image-only]] — "Microsoft Print to PDF" output has no text; check, then OCR with pdf.js + tesseract.js, or use Chrome "Save as PDF" (active)
+- [[print-to-pdf-image-only]] — "Microsoft Print to PDF" output has no text; OCR with pdf.js + tesseract.js, strip the user watermark lines, recover tables from page PNGs (active)
 
 ## Tools
 - [[zybooks]] — course textbook platform; print view; image-only vs watermarked text prints (active)
@@ -67,4 +67,4 @@ _none yet_
 _none yet_
 
 ## Handoffs
-- [[2026-11-19-sye-6490-vault-state-and-next-ingest]] — AgentVault3 state, and the next step: OCR and ingest of the image-only C4–C23 prints (active)
+- [[2026-11-19-sye-6490-vault-state-and-next-ingest]] — AgentVault3 state and the C4–C23 OCR ingest plan; ingest completed 2026-11-19 (done)

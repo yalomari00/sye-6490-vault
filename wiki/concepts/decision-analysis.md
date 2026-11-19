@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch11]
 aliases: [trade-off analysis, trade study, MAUT, AHP, QFD, cost-benefit, modeling and simulation, HWIL]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 11 Decision analysis and support.pdf)"]
+sources: [raw/docs/C11.pdf, raw/docs/C11-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 11 Decision analysis and support.pdf)"]
 ---
 # Decision analysis and support (Ch 11)
 

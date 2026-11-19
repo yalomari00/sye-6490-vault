@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch21]
 aliases: [ESE, enterprise SE, capabilities-based engineering analysis]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 21 Enterprise systems engineering.pdf)"]
+sources: [raw/docs/C21.pdf, raw/docs/C21-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 21 Enterprise systems engineering.pdf)"]
 ---
 # Enterprise systems engineering (Ch 21)
 

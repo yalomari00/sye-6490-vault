@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch17]
 aliases: [T&E, developmental testing, operational test and evaluation, OT&E, TEMP, VCRM, human factors testing]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (Chapter 17 Testing and evaulation.pdf)"]
+sources: [raw/docs/C17.pdf, raw/docs/C17-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (Chapter 17 Testing and evaulation.pdf)"]
 ---
 # Test and evaluation of the total system (Ch 17)
 

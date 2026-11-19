@@ -2,10 +2,10 @@
 type: concept
 status: active
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-19
 tags: [concept, systems-engineering, ch18]
 aliases: [production phase, concurrent engineering, transition to production, production system]
-sources: ["raw/docs/OneDrive_1_11-17-2026.zip (chapter 18 Production.pdf)"]
+sources: [raw/docs/C18.pdf, raw/docs/C18-ocr.md, "raw/docs/OneDrive_1_11-17-2026.zip (chapter 18 Production.pdf)"]
 ---
 # Production (Ch 18)
 
