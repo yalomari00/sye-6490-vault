@@ -80,3 +80,8 @@ type: log
 - agent: claude-code
 - what: Installed the GitHub CLI 2.105.0 with winget, and the user signed in with gh auth login. Created the **private** repo yalomari00/sye-6490-vault and pushed master (about 320 MB). GitHub warned that the 55.8 MB Winter 2025 zip is over its recommended 50 MB, but the push went through. The repo must stay private because of the watermarked PDFs.
 - pages: [[sye-6490]]
+
+## [2026-11-19 16:30] setup | sye-6490 | Auto-push after every commit
+- agent: claude-code
+- what: At the user's request, added a .git/hooks/post-commit hook that runs git push origin <branch> in the background after each commit and logs to .git/autopush.log. Hooks aren't versioned, so a fresh clone needs it re-added.
+- pages: [[sye-6490]]
