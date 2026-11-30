@@ -85,3 +85,8 @@ type: log
 - agent: claude-code
 - what: At the user's request, added a .git/hooks/post-commit hook that runs git push origin <branch> in the background after each commit and logs to .git/autopush.log. Hooks aren't versioned, so a fresh clone needs it re-added.
 - pages: [[sye-6490]]
+
+## [2026-11-30 12:30] setup | sye-6490 | Study buddy: gamified lessons, quizzes and review lessons
+- agent: claude-code
+- what: Cloned the vault to Documents\sye-6490-vault (Git 2.56.1, Node.js 26.13.1 installed with winget). Built the /study-buddy skill and a zero-dependency local player in study/ (levels, XP, combos, medals, streak; server-side grading into study/progress/progress.json; validate.mjs and review-brief.mjs). Wrote ch05-lesson-1 from needs-analysis. Tested the full loop with simulated answers (77% lesson quiz, review on 3 misses, 100% retry), fixed a bug where hidden buttons showed early, then deleted the test scores and test review.
+- pages: [[study-buddy]], [[sye-6490]], [[needs-analysis]]

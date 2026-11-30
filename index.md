@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-19
+updated: 2026-11-30
 ---
 # Agent Vault — Index
 
@@ -61,6 +61,7 @@ _none yet_
 - [[print-to-pdf-image-only]] — "Microsoft Print to PDF" output has no text; OCR with pdf.js + tesseract.js, strip the user watermark lines, recover tables from page PNGs (active)
 
 ## Tools
+- [[study-buddy]] — `/study-buddy` skill + local player (`study/`): gamified chapter lessons and quizzes, review lessons on what you missed (active)
 - [[zybooks]] — course textbook platform; print view; image-only vs watermarked text prints (active)
 
 ## People

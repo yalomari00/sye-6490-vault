@@ -1,0 +1,28 @@
+{
+  "_note": "Chapter -> wiki pages map for the study buddy. Mirrors 'Chapter notes' on wiki/projects/sye-6490.md. 'ocr' is the exact-wording source in raw/docs/.",
+  "chapters": [
+    { "n": 1,  "title": "What is systems engineering",          "pages": ["what-is-systems-engineering", "systems-engineering-viewpoint", "systems-engineering-perspectives", "systems-engineer-career", "mbse"], "ocr": "raw/docs/C1-ocr.md" },
+    { "n": 2,  "title": "Structure of complex systems",         "pages": ["system-hierarchy", "system-building-blocks", "system-environment", "context-diagram", "interfaces-and-interactions", "system-of-systems"], "ocr": "raw/docs/C2-ocr.md" },
+    { "n": 3,  "title": "System development process",           "pages": ["system-life-cycle", "system-materialization", "systems-engineering-method", "testing-and-unknowns"], "ocr": "raw/docs/C3-ocr.md" },
+    { "n": 4,  "title": "Managing system development",          "pages": ["managing-system-development"], "ocr": "raw/docs/C4-ocr.md" },
+    { "n": 5,  "title": "Needs analysis",                       "pages": ["needs-analysis"], "ocr": "raw/docs/C5-ocr.md" },
+    { "n": 6,  "title": "Concept exploration (requirements)",   "pages": ["system-requirements"], "ocr": "raw/docs/C6-ocr.md" },
+    { "n": 7,  "title": "Concept definition",                   "pages": ["concept-definition"], "ocr": "raw/docs/C7-ocr.md" },
+    { "n": 8,  "title": "Concept evaluation and selection",     "pages": ["concept-evaluation"], "ocr": "raw/docs/C8-ocr.md" },
+    { "n": 9,  "title": "Systems architecting",                 "pages": ["systems-architecting"], "ocr": "raw/docs/C9-ocr.md" },
+    { "n": 10, "title": "Model-based systems engineering",      "pages": ["mbse"], "ocr": "raw/docs/C10-ocr.md" },
+    { "n": 11, "title": "Decision analysis and support",        "pages": ["decision-analysis"], "ocr": "raw/docs/C11-ocr.md" },
+    { "n": 12, "title": "Risk management",                      "pages": ["risk-management"], "ocr": "raw/docs/C12-ocr.md" },
+    { "n": 13, "title": "Advanced development",                 "pages": ["advanced-development"], "ocr": "raw/docs/C13-ocr.md" },
+    { "n": 14, "title": "Software systems engineering",         "pages": ["software-systems-engineering"], "ocr": "raw/docs/C14-ocr.md" },
+    { "n": 15, "title": "Engineering design",                   "pages": ["engineering-design"], "ocr": "raw/docs/C15-ocr.md" },
+    { "n": 16, "title": "System integration",                   "pages": ["system-integration"], "ocr": "raw/docs/C16-ocr.md" },
+    { "n": 17, "title": "Test and evaluation",                  "pages": ["test-and-evaluation"], "ocr": "raw/docs/C17-ocr.md" },
+    { "n": 18, "title": "Production",                           "pages": ["production-phase"], "ocr": "raw/docs/C18-ocr.md" },
+    { "n": 19, "title": "Operation and support",                "pages": ["operation-and-support"], "ocr": "raw/docs/C19-ocr.md" },
+    { "n": 20, "title": "System of systems",                    "pages": ["system-of-systems"], "ocr": "raw/docs/C20-ocr.md" },
+    { "n": 21, "title": "Enterprise systems engineering",       "pages": ["enterprise-systems-engineering"], "ocr": "raw/docs/C21-ocr.md" },
+    { "n": 22, "title": "Systems security engineering",         "pages": ["systems-security-engineering"], "ocr": "raw/docs/C22-ocr.md" },
+    { "n": 23, "title": "The future of systems engineering",    "pages": ["future-of-systems-engineering"], "ocr": "raw/docs/C23-ocr.md" }
+  ]
+}

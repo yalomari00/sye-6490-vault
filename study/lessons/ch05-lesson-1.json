@@ -1,0 +1,98 @@
+{
+  "id": "ch05-lesson-1",
+  "chapter": 5,
+  "kind": "lesson",
+  "title": "Needs analysis: is the need real, and can we meet it?",
+  "created": "2026-11-30",
+  "sources": ["wiki/concepts/needs-analysis.md"],
+  "concepts": {
+    "phase-purpose": "Purpose of needs analysis",
+    "operations-analysis": "Operations analysis and obsolescence",
+    "objectives-tree": "Objectives tree",
+    "conops": "CONOPS and scenarios",
+    "feasibility": "Feasibility definition",
+    "needs-validation": "Needs validation"
+  },
+  "levels": [
+    {
+      "title": "Mission briefing: why does a new system start?",
+      "concept": "phase-purpose",
+      "cards": [
+        { "type": "text", "md": "You've just joined a program as its systems engineer. Before anyone commits real money, your job in the **needs analysis phase** is to build a persuasive, defensible case that:\n\n- there is a **valid operational need**, and\n- at least one **feasible, affordable** concept could meet it at acceptable risk.\n\nThink of it as a *vision of success* for decision makers. In defense, this work produces the **initial capability description (ICD)**, which ends at the first official milestone." },
+        { "type": "terms", "items": [
+          { "term": "Needs-driven", "def": "Typical of defense and government. Starts from a **deficiency** in current capability; needs a feasible, affordable technical approach." },
+          { "term": "Technology-driven", "def": "Typical of commercial work. Starts from a **technology opportunity** to meet a need better; must also show **marketability**." },
+          { "term": "ICD", "def": "Initial capability description: mostly operational requirements, with only top-level functional, performance and physical ones." }
+        ] },
+        { "type": "check", "q": "A phone maker sees that a new battery chemistry could double run time and asks whether customers would pay for it. What kind of start is this?", "options": ["Needs-driven", "Technology-driven", "Community-driven"], "answer": 1, "explain": "It starts from a **technology opportunity**, so it is technology-driven, and it must show marketability. A needs-driven start begins from a deficiency in current capability instead." },
+        { "type": "check", "q": "Which statement matches the book's key principle for this phase?", "options": ["Set the requirements first, then look for a concept", "Develop realistic requirements at the same time as a feasible concept", "Pick the optimum concept before writing any requirements"], "answer": 1, "explain": "Requirements and a feasible concept are developed **together**. That contradicts the common idea that requirements should be fixed before any concept is considered, and no optimum is sought this early." }
+      ]
+    },
+    {
+      "title": "Scout the battlefield: operations analysis",
+      "concept": "operations-analysis",
+      "cards": [
+        { "type": "text", "md": "**Operations analysis** is about understanding the need: market studies in commercial work, systems analysis and intelligence in defense. Two habits matter:\n\n1. First ask whether changing **doctrine, strategy or tactics** could meet the need with the assets you already have.\n2. Look about **10 years ahead**, because the system has to stay useful.\n\nThe most common driver of a new system is **obsolescence**: the environment changes, maintenance gets too expensive, parts disappear, competitors get better, or technology moves on." },
+        { "type": "check", "q": "Before proposing a new system, what should operations analysis check first?", "options": ["Whether a new technology is available", "Whether changing doctrine, strategy or tactics could meet the need with existing assets", "Whether the budget line already exists"], "answer": 1, "explain": "A non-material fix (doctrine, strategy, tactics) with existing assets is checked first. Only if that can't meet the need does a new system make sense." },
+        { "type": "check", "q": "From the 1960s, regulations on fuel economy, safety and emissions made car designs obsolete almost overnight. Which driver of new systems is this?", "options": ["Obsolescence from a changing environment", "A technology opportunity", "A deficiency found in operational testing"], "answer": 0, "explain": "The regulatory **environment** changed, so existing designs became obsolete. Obsolescence is the most common driver of new systems." }
+      ]
+    },
+    {
+      "title": "Build the objectives tree",
+      "concept": "objectives-tree",
+      "cards": [
+        { "type": "text", "md": "Objectives are **not requirements yet**. They describe the operational *end state* and answer **why**; they often start with \"provide\".\n\nAn **objectives tree** decomposes the top objective until each branch is verifiable or would turn into a function, then stops. Usually 1–2 levels are enough.\n\n*Example, a green car:* \"provide clean transportation\" breaks into comfort, mileage, safety and cost. Only **comfort** needs another level: sound system, conversation-level noise, physical space." },
+        { "type": "check", "q": "When should you stop decomposing a branch of the objectives tree?", "options": ["When it reaches the component level", "When it is verifiable or would become a function", "After exactly three levels"], "answer": 1, "explain": "Stop when an objective is verifiable or would become a function. Going further turns objectives into functional design, which belongs later. Trees usually need only 1–2 levels." },
+        { "type": "order", "prompt": "Order the green-car objectives tree from the top down along the comfort branch.", "items": ["Provide clean transportation", "Comfort", "Conversation-level noise"], "explain": "The top objective splits into comfort, mileage, safety and cost; only comfort is decomposed further, into sound system, conversation-level noise and physical space." }
+      ]
+    },
+    {
+      "title": "Write the CONOPS",
+      "concept": "conops",
+      "cards": [
+        { "type": "text", "md": "Two documents that are easy to mix up:\n\n- An **operational concept** covers **many systems** and is scenario-independent.\n- A **CONOPS** covers **one system** in its environment: mission descriptions with success criteria, relationships with other systems, information sources and destinations, and other constraints.\n\nA CONOPS **constrains the type of solution** without prescribing an implementation. The customer prepares it, before concept definition, as a living document.\n\nThe **conceptual design triumvirate**: requirements, CONOPS (*how and who*) and operational context or scenarios (*where and when*)." },
+        { "type": "terms", "items": [
+          { "term": "Scenario", "def": "A sequence of events involving the participants' plans, set in the physical, social, economic, military and political environment, projected into the future." },
+          { "term": "Scenario rule", "def": "Scenarios are analysis tools and **must not script the system**." },
+          { "term": "Triumvirate", "def": "Requirements + CONOPS (how and who) + operational context/scenarios (where and when)." }
+        ] },
+        { "type": "check", "q": "A CONOPS for anti-terror aircraft defense says the system must counter weapons rather than conduct surveillance. What is the CONOPS doing?", "options": ["Prescribing the implementation", "Constraining the type of solution", "Replacing the requirements document"], "answer": 1, "explain": "A CONOPS constrains the **type** of solution (counter-weapons, not surveillance) without saying how to build it." }
+      ]
+    },
+    {
+      "title": "Prove it can be built: feasibility",
+      "concept": "feasibility",
+      "cards": [
+        { "type": "text", "md": "**Feasibility definition** visualizes a physical makeup for the system but **seeks no optimum yet**. Reuse candidates and simulations from the current system help find the driving parameters.\n\nTwo ways to validate feasibility:\n\n- **Indirect:** argue by analogy with demonstrated applications. The comparison must be **quantitative** and truly representative.\n- **Direct:** run **critical experiments** early to show the predicted performance can actually be reached.\n\nWatch for **infrastructure inertia**: Wankel and Stirling engines lost to the established reciprocating-engine base. And pair unproven technology with a **capable backup**." },
+        { "type": "check", "q": "Your team argues a new sensor will work because a similar one already flies on another aircraft, and they compare detection ranges numerically. Which validation is this?", "options": ["Direct feasibility validation", "Indirect feasibility validation", "Needs validation"], "answer": 1, "explain": "Arguing by **quantitative analogy** with a demonstrated application is indirect validation. Direct validation would mean running a critical experiment yourself." },
+        { "type": "check", "q": "Why did the Wankel and Stirling engines lose out, according to the chapter?", "options": ["They were physically infeasible", "Infrastructure inertia favored the established reciprocating engine", "Their CONOPS was never written"], "answer": 1, "explain": "**Infrastructure inertia**: the existing base built around reciprocating engines blocked the innovation, even though the alternatives worked." }
+      ]
+    },
+    {
+      "title": "Final check: needs validation",
+      "concept": "needs-validation",
+      "cards": [
+        { "type": "text", "md": "**Needs validation** shows the concept is **cost-effective**. An **operational effectiveness model** plays scenarios (likely ones first, then stressing ones) while varying performance parameters such as radar detection range or processing time. Its MOEs are tied to the objectives.\n\nThe **analysis pyramid** runs from physics and phenomenology at the base, through engineering, engagement and mission, up to campaign, strategy and policy. Needs analysis works **near the top** and moves down as the design firms up.\n\nThe operational requirements that come out must be **clear, complete, consistent and feasible**." },
+        { "type": "order", "prompt": "Put the levels of the analysis pyramid in order, from the base to the top.", "items": ["Physics and phenomenology", "Engineering", "Engagement", "Mission", "Campaign, strategy and policy"], "explain": "Base: physics and phenomenology; then engineering, engagement, mission; apex: campaign, strategy and policy. Needs analysis starts near the top." },
+        { "type": "check", "q": "Can effectiveness analysis alone prove that an unproven technology is physically feasible?", "options": ["Yes, if the MOEs are high enough", "No, it can't prove physical feasibility on its own", "Yes, if likely and stressing scenarios are both run"], "answer": 1, "explain": "Effectiveness analysis shows value, not physical feasibility. Unproven technology needs feasibility validation, ideally direct critical experiments." }
+      ]
+    }
+  ],
+  "quiz": {
+    "questions": [
+      { "id": "q1", "concept": "phase-purpose", "type": "single", "q": "What must the needs analysis phase deliver before a major commitment is made?", "options": ["An optimized design ready for engineering development", "A defensible case that a valid need exists and a feasible, affordable concept could meet it", "A complete set of verified component specifications", "A signed production contract"], "answer": [1], "explain": "The phase shows a **valid operational need** and **at least one feasible, affordable** concept at acceptable risk. An optimized design and component specs come much later in the life cycle." },
+      { "id": "q2", "concept": "phase-purpose", "type": "single", "q": "Which of these is NOT one of the four requirement types that come out of needs analysis?", "options": ["Operational", "Functional", "Physical", "Production"], "answer": [3], "explain": "The four types are **operational, functional, performance and physical**. Production is not one of them." },
+      { "id": "q3", "concept": "operations-analysis", "type": "single", "q": "According to the chapter, what is the most common driver of new systems?", "options": ["A new threat", "Obsolescence", "IRAD results", "Customer satisfaction surveys"], "answer": [1], "explain": "**Obsolescence** is the most common driver. A new threat is one trigger, but not the most common one." },
+      { "id": "q4", "concept": "operations-analysis", "type": "multi", "q": "Which of these can make a system obsolete? Select all that apply.", "options": ["The operating environment changes", "Maintenance becomes too expensive", "Parts are no longer available", "The CONOPS is updated as a living document"], "answer": [0, 1, 2], "explain": "Environment changes, rising maintenance cost and disappearing parts (plus better competitors and technology moving on) all cause obsolescence. Updating a CONOPS is routine, not a cause." },
+      { "id": "q5", "concept": "objectives-tree", "type": "single", "q": "Which statement about objectives is correct?", "options": ["They are requirements written in \"shall\" form", "They describe the operational end state and answer \"why\"", "They specify how each subsystem performs", "They should be decomposed down to the part level"], "answer": [1], "explain": "Objectives describe the **end state** and answer **why**, often starting with \"provide\". They are not yet requirements, and decomposition stops once a branch is verifiable or would become a function." },
+      { "id": "q6", "concept": "objectives-tree", "type": "single", "q": "In the green-car objectives tree, which top-level objective is the only one that needs another level of decomposition?", "options": ["Mileage", "Safety", "Comfort", "Cost"], "answer": [2], "explain": "Only **comfort** is decomposed further (sound system, conversation-level noise, physical space). The others are already clear and verifiable." },
+      { "id": "q7", "concept": "conops", "type": "single", "q": "How does a CONOPS differ from an operational concept?", "options": ["A CONOPS covers many systems; an operational concept covers one", "A CONOPS covers one system in its environment; an operational concept covers many systems and is scenario-independent", "They are two names for the same document", "A CONOPS is written by the contractor after the design is complete"], "answer": [1], "explain": "The **CONOPS is about one system**; the operational concept spans many systems and is scenario-independent. The customer prepares the CONOPS before concept definition." },
+      { "id": "q8", "concept": "conops", "type": "multi", "q": "Which belong in the conceptual design triumvirate? Select all that apply.", "options": ["Requirements", "CONOPS (how and who)", "Operational context or scenarios (where and when)", "The work breakdown structure"], "answer": [0, 1, 2], "explain": "The triumvirate is **requirements, CONOPS and scenarios**. The WBS is a management tool from chapter 4." },
+      { "id": "q9", "concept": "conops", "type": "single", "q": "A team writes a scenario that lists each button the operator presses on the new system. What is wrong with it?", "options": ["Nothing; scenarios should be as detailed as possible", "Scenarios must not script the system; they are analysis tools", "Scenarios should only include friendly parties", "Scenarios belong in the production phase"], "answer": [1], "explain": "Scenarios **must not script the system**. They describe events and the environment so the concept can be analyzed, not the system's design." },
+      { "id": "q10", "concept": "feasibility", "type": "single", "q": "Engineers build a small prototype early to show that a predicted performance level can actually be reached. Which kind of feasibility validation is this?", "options": ["Indirect, by analogy", "Direct, through a critical experiment", "Needs validation", "Operations analysis"], "answer": [1], "explain": "Running a **critical experiment** to demonstrate performance is **direct** validation. Indirect validation argues by quantitative analogy with something already demonstrated." },
+      { "id": "q11", "concept": "feasibility", "type": "single", "q": "During feasibility definition, what should the team NOT do yet?", "options": ["Visualize a physical makeup", "Look for reuse candidates in existing systems", "Search for the optimum design", "Estimate cost roughly"], "answer": [2], "explain": "Feasibility definition visualizes a concept and estimates cost but **seeks no optimum yet**. Reuse candidates and rough cost estimates are exactly what it should do." },
+      { "id": "q12", "concept": "needs-validation", "type": "single", "q": "In needs validation, the operational effectiveness model should play which scenarios first?", "options": ["The most stressing ones", "The likely ones, then stressing ones", "Only non-operating modes", "Only historical scenarios"], "answer": [1], "explain": "Play **likely** scenarios first, then **stressing** ones, varying performance parameters. The model also covers non-operating modes, but not only those." },
+      { "id": "q13", "concept": "needs-validation", "type": "multi", "q": "The operational requirements produced by needs analysis must be which of these? Select all that apply.", "options": ["Clear", "Complete", "Consistent", "Optimized"], "answer": [0, 1, 2], "explain": "They must be **clear, complete, consistent and feasible**. Optimization isn't the goal at this phase." }
+    ]
+  }
+}
