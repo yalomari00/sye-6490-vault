@@ -1,0 +1,857 @@
+<title>SYE 6490 Study Buddy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky stat bar, then a chapter map grouped by life-cycle stage; lesson player is one centered column. */
+:root {
+  --paper: #f2f5f8; --panel: #ffffff; --ink: #13202f; --muted: #576575; --line: #d5dde6;
+  --accent: #1f6fb2; --accent-ink: #ffffff; --accent-soft: #e1edf8;
+  --xp: #9a5a08; --xp-soft: #fbefdc; --good: #1b7a44; --good-soft: #dff3e7; --bad: #b3242d; --bad-soft: #fbe3e4;
+  --gold: #c08e08; --silver: #87929e; --bronze: #a5622e; --medal-ink: #ffffff;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r: 12px; --shadow: 0 1px 2px rgba(19,32,47,.06), 0 6px 18px rgba(19,32,47,.06);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0d151e; --panel: #142030; --ink: #e2e9f0; --muted: #93a1b0; --line: #24344a;
+  --accent: #5aa8e4; --accent-ink: #071a2c; --accent-soft: #15324c;
+  --xp: #f0a53c; --xp-soft: #3a2a12; --good: #4cc387; --good-soft: #12342a; --bad: #f2747b; --bad-soft: #3c1b20;
+  --gold: #e7b923; --silver: #aab5c0; --bronze: #d08a52; --medal-ink: #10161d;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0d151e; --panel: #142030; --ink: #e2e9f0; --muted: #93a1b0; --line: #24344a;
+  --accent: #5aa8e4; --accent-ink: #071a2c; --accent-soft: #15324c;
+  --xp: #f0a53c; --xp-soft: #3a2a12; --good: #4cc387; --good-soft: #12342a; --bad: #f2747b; --bad-soft: #3c1b20;
+  --gold: #e7b923; --silver: #aab5c0; --bronze: #d08a52; --medal-ink: #10161d;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 13px; letter-spacing: .02em; }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-mark { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 800 14px/1 var(--display); }
+.brand b { font: 800 17px/1.1 var(--display); display: block; }
+.brand small { color: var(--muted); font-size: 12px; }
+.stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.chip b { font-variant-numeric: tabular-nums; }
+.chip.xp { background: var(--xp-soft); border-color: transparent; color: var(--xp); }
+.lvl { width: 64px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.lvl i { display: block; height: 100%; background: var(--xp); }
+
+main { padding-block: 24px 80px; outline: none; }
+h1 { font: 800 clamp(26px, 4vw, 36px)/1.1 var(--display); margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 700 20px/1.25 var(--display); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--body); margin: 0; }
+.lede { color: var(--muted); max-width: 64ch; margin: 0 0 20px; }
+.stack { display: grid; gap: 28px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.note { border-radius: var(--r); padding: 12px 14px; background: var(--accent-soft); font-size: 14px; }
+
+/* chapter map */
+.stage { display: grid; gap: 10px; }
+.stage-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.stage-head .mono { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 118px; padding: 14px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: border-color .12s, transform .12s; }
+.tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tile .num { color: var(--muted); }
+.tile .name { font-weight: 600; line-height: 1.3; padding-right: 30px; }
+.tile .foot { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.tile .medal { position: absolute; top: 12px; right: 12px; }
+.tile.fresh { border-style: dashed; background: transparent; }
+.medal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 11px/1 var(--mono); color: var(--medal-ink); flex: none; }
+.medal.gold { background: var(--gold); } .medal.silver { background: var(--silver); } .medal.bronze { background: var(--bronze); }
+.medal.none { background: var(--line); color: var(--muted); }
+
+.board { display: grid; gap: 6px; }
+.board-row { display: grid; grid-template-columns: 28px 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.board-row:first-child { border-top: 0; }
+.board-row img { width: 28px; height: 28px; border-radius: 50%; }
+.board-row .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-row.me .who { font-weight: 600; }
+
+/* chapter view */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; padding-top: 0; }
+.row > div:first-child { min-width: 0; flex: 1 1 260px; }
+.tag { display: inline-block; font: 600 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.review { background: var(--xp-soft); color: var(--xp); }
+.hint { font-size: 14px; color: var(--muted); }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1.2fr) 2fr 44px; gap: 10px; align-items: center; font-size: 14px; }
+.bar .track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar .track i { display: block; height: 100%; background: var(--accent); }
+.bar.weak .track i { background: var(--bad); }
+.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* generation */
+.gen { display: grid; gap: 10px; }
+.gen .meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.gen .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+.gen .meter.busy i { width: 30%; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.gen-line { font-size: 14px; color: var(--muted); min-height: 1.4em; overflow-wrap: anywhere; }
+.err { color: var(--bad); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible, .opt:focus-visible, .tile:focus-visible, .term:focus-visible, .slot:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* player */
+.player { max-width: 740px; margin: 0 auto; display: grid; gap: 16px; }
+.path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.node { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--mono); background: var(--line); color: var(--muted); }
+.node.done { background: var(--accent); color: var(--accent-ink); }
+.node.now { background: var(--panel); color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.node.boss { border-radius: 7px; }
+.link { flex: 0 0 14px; height: 2px; background: var(--line); }
+.kicker { font: 600 12px/1.4 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.md p { margin: 0 0 12px; } .md ul, .md ol { margin: 0 0 12px; padding-left: 22px; } .md li { margin: 4px 0; } .md > :last-child { margin-bottom: 0; }
+.md code { font-family: var(--mono); font-size: .9em; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; padding: 11px 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .key { flex: 0 0 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font: 600 12px/1 var(--mono); background: var(--paper); color: var(--muted); }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.feedback { border-radius: 9px; padding: 12px 14px; }
+.feedback.good { background: var(--good-soft); } .feedback.bad { background: var(--bad-soft); }
+.feedback strong { display: block; margin-bottom: 4px; }
+.terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.term { min-height: 92px; padding: 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; text-align: left; }
+.term b { display: block; margin-bottom: 4px; }
+.term .def { color: var(--muted); font-size: 14px; }
+.term.flipped { background: var(--accent-soft); border-color: var(--accent); }
+.term.flipped .def { color: var(--ink); }
+.slots { display: grid; gap: 6px; counter-reset: slot; }
+.slot { min-height: 42px; padding: 9px 12px; border-radius: 9px; border: 1px dashed var(--line); display: flex; align-items: center; gap: 10px; }
+.slot::before { counter-increment: slot; content: counter(slot); flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); background: var(--line); color: var(--muted); }
+.slot.filled { border-style: solid; background: var(--panel); cursor: pointer; }
+.slot.right { border-color: var(--good); background: var(--good-soft); } .slot.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.qhead { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+.combo { font-weight: 700; color: var(--xp); }
+.progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+.pop { display: inline-block; margin-left: 8px; color: var(--xp); font-weight: 700; animation: pop .6s ease both; }
+@keyframes pop { from { transform: translateY(5px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* results */
+.hero { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.stars { font-size: 36px; letter-spacing: 6px; color: var(--line); }
+.stars .on { color: var(--gold); }
+.big { font: 800 56px/1 var(--display); font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; width: 100%; margin-top: 10px; }
+.kpi { background: var(--paper); border-radius: 9px; padding: 10px; }
+.kpi b { display: block; font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--muted); }
+.miss { border-left: 3px solid var(--bad); padding: 8px 12px; background: var(--panel); border-radius: 0 9px 9px 0; display: grid; gap: 4px; font-size: 14px; }
+.miss .q { font-weight: 600; font-size: 15px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; transition: all .2s ease; z-index: 20; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .tile, .toast, .progress i, .gen .meter i { transition: none; } .pop, .gen .meter.busy i { animation: none; } }
+@media (max-width: 480px) { .bar { grid-template-columns: 1fr 1fr 40px; } .big { font-size: 46px; } }
+</style>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">SE</span><span><b>Study Buddy</b><small>SYE 6490 · Systems Engineering</small></span></a>
+  <div class="stats" id="stats" aria-live="polite"></div>
+</div></header>
+<main id="view" class="wrap" tabindex="-1"><p class="muted">Loading the chapter map…</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// ===================== constants =====================
+const STAGES = [
+  { name: "Foundations", from: 1, to: 4 },
+  { name: "Concept development", from: 5, to: 8 },
+  { name: "Methods and tools", from: 9, to: 12 },
+  { name: "Engineering development", from: 13, to: 17 },
+  { name: "Post-development", from: 18, to: 19 },
+  { name: "Beyond the single system", from: 20, to: 23 },
+];
+const XP = { check: 10, correct: 20, comboStep: 5, perfect: 50 }, LEVEL_XP = 300;
+const KEYS = "ABCDEF";
+const medalFor = (p) => (p >= 90 ? "gold" : p >= 80 ? "silver" : p >= 60 ? "bronze" : "none");
+const MEDAL = { gold: ["G", "Gold"], silver: ["S", "Silver"], bronze: ["B", "Bronze"], none: ["–", "No medal yet"] };
+const pad2 = (n) => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const $ = (s, r = document) => r.querySelector(s);
+const view = $("#view");
+
+// ===================== helpers =====================
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
+function md(src) {
+  return String(src || "").trim().split(/\n\s*\n/).map((b) => {
+    const lines = b.split("\n");
+    if (lines.every((l) => /^\s*[-*] /.test(l))) return "<ul>" + lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("") + "</ul>";
+    if (lines.every((l) => /^\s*\d+[.)] /.test(l))) return "<ol>" + lines.map((l) => `<li>${inline(l.replace(/^\s*\d+[.)] /, ""))}</li>`).join("") + "</ol>";
+    return `<p>${lines.map(inline).join("<br>")}</p>`;
+  }).join("");
+}
+function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+const perm = (n) => shuffle([...Array(n).keys()]);
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2800); }
+const Local = {
+  get(k, d) { try { const v = localStorage.getItem("sb:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("sb:" + k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+const parseId = (id) => { const m = /^ch(\d\d)-(lesson|review)-(\d+)$/.exec(id || ""); return m ? { chapter: Number(m[1]), kind: m[2], n: Number(m[3]) } : null; };
+
+// ===================== state =====================
+let NOTES = null;
+const cap = { db: null, user: null, sample: null };
+const me = { id: null, ownMode: "local", sharedMode: "local" };
+let profRef = null;
+let PROFILE = emptyProfile();
+const shared = {};      // id -> lesson (shared library)
+let localLessons = Local.get("lessons", {}); // id -> lesson, when the shared library can't be written
+let reviews = {};       // id -> lesson (this person's own)
+let board = [];         // [{id, xp, gold, silver, bronze}]
+let sharedLoaded = false;
+let GEN = null;         // current generation job
+let S = null;           // current play session
+let autoGenFor = null;  // chapter number to generate on arrival (set by a tile click)
+let resultsShown = false;
+
+function emptyProfile() { return { xp: 0, streak: { current: 0, best: 0, lastDay: null }, chapters: {} }; }
+const allLessons = () => ({ ...localLessons, ...shared, ...reviews });
+const lessonById = (id) => shared[id] || reviews[id] || localLessons[id] || null;
+const lessonsFor = (n) => Object.values(allLessons()).filter((l) => l.chapter === n).sort((a, b) => (a.kind === b.kind ? parseId(a.id).n - parseId(b.id).n : a.kind === "lesson" ? -1 : 1));
+
+// ===================== storage =====================
+async function saveProfile() {
+  if (me.ownMode === "db") {
+    try { await profRef.set(PROFILE); await saveBoard(); return; }
+    catch (e) { if (e?.code !== "invalid_argument") throw e; me.ownMode = "local"; renderModeNote(); }
+  }
+  Local.set("profile", PROFILE);
+}
+async function saveBoard() {
+  if (me.sharedMode !== "db" || !me.id) return;
+  const c = Object.values(PROFILE.chapters);
+  try { await cap.db.doc(`board/${me.id}`).set({ xp: PROFILE.xp, gold: c.filter((x) => x.medal === "gold").length, silver: c.filter((x) => x.medal === "silver").length, bronze: c.filter((x) => x.medal === "bronze").length, updated: new Date().toISOString() }); }
+  catch { /* the standings are optional */ }
+}
+async function saveReview(lesson) {
+  reviews[lesson.id] = lesson;
+  if (me.ownMode === "db") {
+    try { await profRef.collection("reviews").doc(lesson.id).set({ lesson }); return; }
+    catch (e) { if (e?.code !== "invalid_argument") throw e; me.ownMode = "local"; renderModeNote(); }
+  }
+  Local.set("reviews", reviews);
+}
+async function saveLesson(lesson) {
+  if (me.sharedMode === "db") {
+    try { await cap.db.doc(`lessons/${lesson.id}`).set({ chapter: lesson.chapter, kind: lesson.kind, created: lesson.created, lesson }); shared[lesson.id] = lesson; return; }
+    catch (e) { if (e?.code !== "invalid_argument") throw e; me.sharedMode = "local"; renderModeNote(); }
+  }
+  localLessons[lesson.id] = lesson; Local.set("lessons", localLessons);
+}
+
+// ===================== boot =====================
+async function boot() {
+  try { NOTES = await (await fetch("notes.json")).json(); }
+  catch { view.innerHTML = `<div class="panel"><h2>Couldn't load the course notes</h2><p class="muted">Reload the page. If it keeps happening, the notes file is missing from this page.</p></div>`; return; }
+  renderStats(); route();
+  const use = (n) => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+  [cap.db, cap.user, cap.sample] = await Promise.all([use("db"), use("user"), use("sample")]);
+  me.id = cap.user ? await cap.user.id() : null;
+  const canWrite = cap.user ? await cap.user.can("data.write") : null;
+  me.sharedMode = cap.db && canWrite !== false ? "db" : "local";
+  me.ownMode = cap.db && me.id ? "db" : "local";
+
+  if (me.ownMode === "db") {
+    profRef = cap.db.doc(`data/users/${me.id}/profile`);
+    try {
+      const snap = await profRef.get();
+      if (snap.exists) PROFILE = { ...emptyProfile(), ...structuredClone(snap.data()) };
+      else { const old = Local.get("profile", null); if (old) PROFILE = old; }
+      const rs = await profRef.collection("reviews").get();
+      rs.docs.forEach((d) => { const l = d.data()?.lesson; if (l?.id) reviews[l.id] = l; });
+    } catch { me.ownMode = "local"; }
+  }
+  if (me.ownMode === "local") { PROFILE = Local.get("profile", emptyProfile()); reviews = Local.get("reviews", {}); }
+
+  if (cap.db) {
+    const timer = setTimeout(() => { if (!sharedLoaded) { sharedLoaded = true; rerender(); } }, 10000);
+    cap.db.collection("lessons").onSnapshot((snap) => {
+      for (const k of Object.keys(shared)) delete shared[k];
+      snap.docs.forEach((d) => { const l = d.data()?.lesson; if (l?.id) shared[l.id] = l; });
+      if (!snap.metadata.fromCache) { sharedLoaded = true; clearTimeout(timer); }
+      rerender();
+    }, () => { sharedLoaded = true; clearTimeout(timer); rerender(); });
+    cap.db.collection("board").orderBy("xp", "desc").limit(25).onSnapshot((snap) => {
+      board = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (!location.hash.replace("#", "")) renderHome();
+    }, () => {});
+  } else sharedLoaded = true;
+  renderStats(); rerender();
+}
+// redraw the map or chapter page when data arrives; never interrupt a lesson or the results screen
+function rerender() { if (!S && !resultsShown) route(); }
+
+// ===================== stats bar =====================
+function renderStats() {
+  const p = PROFILE, level = 1 + Math.floor(p.xp / LEVEL_XP), within = p.xp % LEVEL_XP;
+  const m = Object.values(p.chapters).reduce((a, c) => ((a[c.medal] = (a[c.medal] || 0) + 1), a), {});
+  $("#stats").innerHTML = `
+    <span class="chip" title="${within}/${LEVEL_XP} XP to level ${level + 1}">Level <b>${level}</b><span class="lvl"><i style="width:${(100 * within) / LEVEL_XP}%"></i></span></span>
+    <span class="chip xp"><b>${p.xp}</b> XP</span>
+    <span class="chip" title="Best streak: ${p.streak.best} days">Streak <b>${p.streak.current}</b>d</span>
+    <span class="chip" title="Gold, silver and bronze chapter medals"><span class="medal gold" style="width:18px;height:18px;font-size:9px">G</span><b>${m.gold || 0}</b><span class="medal silver" style="width:18px;height:18px;font-size:9px">S</span><b>${m.silver || 0}</b><span class="medal bronze" style="width:18px;height:18px;font-size:9px">B</span><b>${m.bronze || 0}</b></span>`;
+}
+function modeNote() {
+  if (!cap.db) return "";
+  if (me.ownMode === "local") return `<p class="note">Your scores are saved in this browser only. To keep them across devices, ask the page owner to give you edit access.</p>`;
+  if (me.sharedMode === "local") return `<p class="note">You can't add to the shared lesson library, so lessons Claude writes for you are kept in this browser.</p>`;
+  return "";
+}
+function renderModeNote() { const n = $("#mode-note"); if (n) n.innerHTML = modeNote(); }
+
+// ===================== routing (#ch-5, #play-ch05-lesson-1, #quiz-ch05-lesson-1) =====================
+function route() {
+  S = null; resultsShown = false;
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  let m;
+  if ((m = /^ch-(\d{1,2})$/.exec(h))) return renderChapter(Number(m[1]));
+  if ((m = /^(play|quiz)-(ch\d\d-(lesson|review)-\d+)$/.exec(h))) return startPlay(m[2], m[1] === "quiz");
+  renderHome();
+}
+window.addEventListener("hashchange", () => { route(); view.focus({ preventScroll: true }); window.scrollTo(0, 0); });
+// a link to the page you're already on (e.g. "Retry quiz" after a quiz-only run) still restarts it
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (a && a.getAttribute("href") === (location.hash || "#")) { e.preventDefault(); route(); window.scrollTo(0, 0); }
+});
+
+// ===================== home =====================
+async function renderHome() {
+  if (S) return;
+  const stages = STAGES.map((st) => {
+    const tiles = NOTES.chapters.filter((c) => c.n >= st.from && c.n <= st.to).map((c) => {
+      const ls = lessonsFor(c.n), pc = PROFILE.chapters[c.n], medal = pc?.medal || "none";
+      const foot = pc ? `Best ${pc.best}%` : ls.length ? "Ready to play" : "Claude writes it on first open";
+      return `<a class="tile ${ls.length ? "" : "fresh"}" href="#ch-${c.n}" data-ch="${c.n}">
+        <span class="num mono">CH ${pad2(c.n)}</span><span class="name">${esc(c.title)}</span>
+        <span class="medal ${medal}" title="${MEDAL[medal][1]}">${MEDAL[medal][0]}</span>
+        <span class="foot"><span>${foot}</span><span>${ls.length ? ls.length + (ls.length === 1 ? " set" : " sets") : ""}</span></span></a>`;
+    }).join("");
+    return `<section class="stage"><div class="stage-head"><h2>${st.name}</h2><span class="mono">CH ${st.from}–${st.to}</span></div><div class="grid">${tiles}</div></section>`;
+  }).join("");
+  let standings = "";
+  if (board.length) {
+    const ps = cap.user ? await cap.user.profiles(board.map((b) => b.id)) : {};
+    if (S || location.hash.replace("#", "")) return;
+    standings = `<section class="panel"><h2>Class standings</h2><div class="board">${board.map((b, i) => {
+      const p = ps[b.id] || {};
+      return `<div class="board-row ${b.id === me.id ? "me" : ""}"><span class="mono">${i + 1}</span>${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="">` : "<span></span>"}
+        <span class="who" data-name="${esc(b.id)}"></span><span class="mono">${b.xp} XP · ${b.gold || 0}G ${b.silver || 0}S ${b.bronze || 0}B</span></div>`;
+    }).join("")}</div></section>`;
+    view.innerHTML = homeHtml(stages, standings);
+    view.querySelectorAll("[data-name]").forEach((el) => { const p = ps[el.dataset.name]; el.textContent = (p?.name || "Classmate") + (p?.isMe ? " (you)" : ""); });
+  } else view.innerHTML = homeHtml(stages, "");
+  view.querySelectorAll(".tile").forEach((t) => t.addEventListener("click", () => { autoGenFor = Number(t.dataset.ch); }));
+}
+function homeHtml(stages, standings) {
+  return `<div class="stack">
+    <div><h1>Chapter map</h1><p class="lede">Open a chapter and play its lesson: short levels, then a boss quiz. 60% earns bronze, 80% silver, 90% gold. If a chapter has no lesson yet, Claude writes one from the course notes when you open it, and after each quiz Claude writes you a review aimed at what you missed.</p><div id="mode-note">${modeNote()}</div></div>
+    ${standings}${stages}</div>`;
+}
+
+// ===================== chapter =====================
+function renderChapter(n) {
+  const c = NOTES.chapters.find((x) => x.n === n);
+  if (!c) return renderHome();
+  const ls = lessonsFor(n), pc = PROFILE.chapters[n];
+  const bestFor = (id) => Math.max(-1, ...(pc?.history || []).filter((h) => h.lessonId === id).map((h) => h.pct));
+  const rows = ls.map((l) => {
+    const b = bestFor(l.id);
+    return `<div class="row"><div><span class="tag ${l.kind}">${l.kind === "review" ? "Your review" : "Lesson"}</span> <h3 style="display:inline">${esc(l.title)}</h3>
+      <div class="hint">${l.levels.length} levels · ${l.quiz.questions.length} questions${b >= 0 ? ` · best ${b}%` : ""}</div></div>
+      <div class="actions"><a class="btn ${b >= 0 ? "" : "primary"}" href="#play-${l.id}">${b >= 0 ? "Replay" : "Start"}</a>${b >= 0 ? `<a class="btn" href="#quiz-${l.id}">Quiz only</a>` : ""}</div></div>`;
+  }).join("");
+
+  const last = pc?.last;
+  const missed = last ? last.answers.filter((a) => !a.correct).length : 0;
+  const reviewDone = last && Object.values(reviews).some((r) => r.basedOnAttempt === last.id);
+  const lessonCount = ls.filter((l) => l.kind === "lesson").length;
+  let nextKind = null, nextCopy = "";
+  if (!lessonCount) { nextKind = "lesson"; nextCopy = `There's no lesson for this chapter yet. Claude will write one from the notes on ${esc(NOTES.chapters.find((x) => x.n === n).pages.join(", "))}.`; }
+  else if (last && missed && !reviewDone) { nextKind = "review"; nextCopy = `Your last quiz missed ${missed} ${missed === 1 ? "question" : "questions"}. Claude can write a review that re-teaches those ideas and tests them with new questions.`; }
+  else if (pc && pc.best >= 90) { nextKind = "lesson"; nextCopy = "You have gold here. Want a fresh practice set on the same chapter with different questions?"; }
+
+  const concepts = pc ? Object.entries(pc.concepts || {}).map(([id, k]) => ({ id, ...k, rate: Math.round((100 * k.correct) / k.seen) })).sort((a, b) => a.rate - b.rate) : [];
+  view.innerHTML = `<div class="stack">
+    <div><p><a href="#">← Chapter map</a></p><p class="mono muted" style="margin:0">CH ${pad2(n)}</p><h1>${esc(c.title)}</h1>
+      <p class="lede" style="display:flex;gap:8px;align-items:center;margin:0"><span class="medal ${pc?.medal || "none"}">${MEDAL[pc?.medal || "none"][0]}</span>${pc ? `${MEDAL[pc.medal][1]} · best ${pc.best}% · ${pc.attempts} ${pc.attempts === 1 ? "attempt" : "attempts"}` : "Not started"}</p></div>
+    <div id="mode-note">${modeNote()}</div>
+    ${GEN?.chapter === n || nextKind ? `<section class="panel"><h2>${GEN?.chapter === n ? (GEN.kind === "review" ? "Writing your review" : "Writing the lesson") : nextKind === "review" ? "Next: your review" : lessonCount ? "Next: a new practice set" : "Next: the first lesson"}</h2><div id="gen"></div></section>` : ""}
+    ${rows ? `<section class="panel">${rows}</section>` : ""}
+    ${concepts.length ? `<section class="panel"><h2>Concept mastery</h2><div class="bars">${concepts.map((k) => `<div class="bar ${k.rate < 70 || k.last === false ? "weak" : ""}"><span>${esc(k.label || k.id)}</span><span class="track"><i style="width:${k.rate}%"></i></span><span>${k.correct}/${k.seen}</span></div>`).join("")}</div></section>` : ""}
+  </div>`;
+  if ($("#gen")) drawGen(n, nextKind, nextCopy);
+  if (autoGenFor === n && lessonCount) autoGenFor = null;
+  if (autoGenFor === n && !GEN && !lessonCount && sharedLoaded) { autoGenFor = null; generate(n, "lesson"); }
+}
+
+// ===================== generation (Claude writes lessons) =====================
+const SAMPLE_ERR = {
+  not_granted: "Claude isn't allowed to write lessons on this page. Allow it from the page's permissions to continue.",
+  sampling_disabled: "Claude isn't available on your account, so new lessons can't be written here.",
+  rate_limited: "You've hit a usage limit for now. Try again in a little while.",
+  session_expired: "Your claude.ai sign-in expired. Sign in again, then retry.",
+  refused: "Claude declined to write this lesson. Try again.",
+  invalid_json: "Claude's answer wasn't usable. Try again.",
+  empty_completion: "Claude returned nothing. Try again.",
+  prompt_too_large: "This chapter's notes are too long to send in one go.",
+};
+function drawGen(n, nextKind, nextCopy) {
+  const box = $("#gen"); if (!box) return;
+  if (GEN && GEN.chapter === n) {
+    const pct = Math.min(95, Math.round((GEN.chars / 15000) * 100));
+    box.innerHTML = `<div class="gen">
+      <p style="margin:0">${GEN.status === "waiting" ? "A classmate is writing this lesson right now. It will appear here when it's ready." : GEN.status === "error" ? `<span class="err">${esc(GEN.error)}</span>` : GEN.status === "checking" ? "Checking the lesson…" : GEN.chars ? `Claude is writing the ${GEN.kind}…` : "Claude is reading the chapter notes…"}</p>
+      ${GEN.status === "error" ? "" : `<div class="meter ${GEN.chars ? "" : "busy"}"><i style="${GEN.chars ? `width:${pct}%` : ""}"></i></div>`}
+      <div class="gen-line">${GEN.peek ? `Latest: ${esc(GEN.peek)}` : ""}</div>
+      <div class="actions">${GEN.status === "error" ? `<button class="btn primary" id="gen-retry">Try again</button><button class="btn" id="gen-close">Dismiss</button>` : GEN.status === "waiting" ? "" : `<button class="btn" id="gen-stop">Stop</button>`}</div></div>`;
+    $("#gen-stop")?.addEventListener("click", () => GEN?.ctl?.abort());
+    $("#gen-retry")?.addEventListener("click", () => { const g = GEN; GEN = null; generate(g.chapter, g.kind, { onResults: g.onResults && resultsShown }); });
+    $("#gen-close")?.addEventListener("click", endGen);
+    return;
+  }
+  if (!nextKind) { box.innerHTML = ""; return; }
+  if (!cap.sample) { box.innerHTML = `<p class="muted" style="margin:0">${nextCopy}</p><p class="hint">Claude can only write lessons when this page is open on claude.ai.</p>`; return; }
+  box.innerHTML = `<p style="margin-top:0">${nextCopy}</p><div class="actions"><button class="btn primary" id="gen-go">${nextKind === "review" ? "Write my review" : "Write the lesson"}</button></div>`;
+  $("#gen-go").addEventListener("click", () => generate(n, nextKind));
+}
+function updateGenUI() {
+  if (!GEN || S) return;
+  const box = $("#gen");
+  if (box && (location.hash === `#ch-${GEN.chapter}` || (GEN.onResults && resultsShown))) drawGen(GEN.chapter);
+}
+
+function notesFor(n) {
+  const c = NOTES.chapters.find((x) => x.n === n);
+  return c.pages.map((p) => `### Notes page: ${p}\n\n${NOTES.pages[p] || ""}`).join("\n\n");
+}
+const FORMAT = `JSON shape (reply with ONLY this JSON object, no prose):
+{
+  "title": "short engaging title",
+  "concepts": { "kebab-case-id": "Readable label", ... },
+  "levels": [
+    { "title": "mission-style level title", "concept": "kebab-case-id", "cards": [
+      { "type": "text", "md": "teaching text; **bold**, *italic*, - bullets, 1. numbered, blank line between paragraphs" },
+      { "type": "terms", "items": [ { "term": "...", "def": "..." } ] },
+      { "type": "check", "q": "...", "options": ["...", "...", "..."], "answer": 1, "explain": "why right, and why the tempting wrong option is wrong" },
+      { "type": "order", "prompt": "...", "items": ["step listed in the CORRECT order", "...", "..."], "explain": "..." }
+    ] }
+  ],
+  "quiz": { "questions": [
+    { "id": "q1", "concept": "kebab-case-id", "type": "single", "q": "...", "options": ["...", "...", "...", "..."], "answer": [2], "explain": "..." },
+    { "id": "q2", "concept": "kebab-case-id", "type": "multi", "q": "... Select all that apply.", "options": ["...", "...", "...", "..."], "answer": [0, 3], "explain": "..." }
+  ] }
+}
+Hard rules: 3-7 levels; every level has 2-5 cards and at least one "check" or "order" card; "check" has 2-5 options and one answer index; "order" has 3-7 unique items in the correct order; the quiz has 8-15 questions with ids q1, q2, ...; "single" has exactly one answer index, "multi" two or more; options are unique; every concept id used appears in "concepts"; every level's concept has at least one quiz question. No "all of the above".`;
+const SOURCE_RULES = `Use ONLY facts in the course notes below. Don't invent facts, numbers, names or examples that aren't in them. Never include personal names or IDs of students or account holders.`;
+
+function lessonPrompt(n, prev) {
+  const c = NOTES.chapters.find((x) => x.n === n);
+  const avoid = prev.length ? `\nThe class already has these practice sets for this chapter. Cover the chapter from different angles, and don't reuse their questions:\n${prev.map((l) => `- "${l.title}": concepts ${Object.values(l.concepts).join(", ")}; quiz: ${l.quiz.questions.map((q) => q.q).join(" | ")}`).join("\n")}\n` : "";
+  return `You are a study buddy writing a gamified lesson for a graduate systems engineering course (SYE 6490), chapter ${n}: "${c.title}".
+${SOURCE_RULES}
+Lesson design:
+- 4-6 levels, one concept each, in the order the chapter teaches them. Frame it as a mission (e.g. "You're the systems engineer on ..."), using the chapter's own worked examples and numbers.
+- Each level: a short "text" card first (under 120 words, one idea, a concrete example from the notes), then "terms" for vocabulary where useful, and at least one "check" or "order" card that makes the learner APPLY the idea, not recall a phrase.
+- Quiz: 10-12 questions covering every level's concept, mostly scenario, application and "which is NOT" questions, with 1-3 "multi" questions. Distractors must be plausible confusions from the chapter (e.g. similar terms the chapter contrasts). Each "explain" says why the answer is right AND why the tempting wrong option is wrong. Don't reuse a lesson check question in the quiz.
+${avoid}
+${FORMAT}
+
+COURSE NOTES FOR CHAPTER ${n}:
+<<<
+${notesFor(n)}
+>>>`;
+}
+function reviewPrompt(n, base, last, pc) {
+  const qById = new Map(base.quiz.questions.map((q) => [q.id, q]));
+  const misses = last.answers.filter((a) => !a.correct).map((a) => {
+    const q = qById.get(a.qid);
+    return `- concept "${a.concept}" (${base.concepts[a.concept] || a.concept})\n  Question: ${q?.q}\n  Learner chose: ${a.chosen.map((i) => q?.options[i]).join("; ") || "nothing"}\n  Correct: ${a.answer.map((i) => q?.options[i]).join("; ")}\n  Explanation they saw: ${q?.explain}`;
+  }).join("\n");
+  const weak = Object.entries(pc.concepts || {}).map(([id, k]) => ({ id, label: k.label, rate: Math.round((100 * k.correct) / k.seen) })).filter((k) => k.rate < 100).sort((a, b) => a.rate - b.rate);
+  const focus = [...new Set(last.answers.filter((a) => !a.correct).map((a) => a.concept))];
+  return `You are a study buddy writing a REVIEW lesson for a graduate systems engineering course (SYE 6490), chapter ${n}: "${NOTES.chapters.find((x) => x.n === n).title}". The learner just scored ${last.score}/${last.total} on "${base.title}".
+${SOURCE_RULES}
+What they got wrong:
+${misses}
+Weakest concepts overall: ${weak.map((k) => `${k.id} (${k.rate}%)`).join(", ") || "none"}
+Concept ids and labels to reuse exactly: ${JSON.stringify(base.concepts)}
+Review design:
+- First work out what misconception each wrong choice reveals.
+- One level per missed concept (focus concepts: ${focus.join(", ")}). If that gives fewer than 3 levels, add one on the next weakest concept, or split a miss into "the idea" and "the trap". Teach each a DIFFERENT way from the original: a new analogy or worked example from the notes, a side-by-side contrast with the thing they confused it with, and a "check" aimed squarely at their wrong answer. Speak to the learner directly about what they mixed up.
+- Quiz: 8-12 NEW questions (never repeat the missed questions word for word). At least 60% must use the focus concepts, each phrased differently; the rest a quick mix of concepts they got right, for retention.
+- Title it "Review: " plus the focus topics.
+${FORMAT}
+
+COURSE NOTES FOR CHAPTER ${n}:
+<<<
+${notesFor(n)}
+>>>`;
+}
+
+function normalize(raw, meta) {
+  const l = raw && typeof raw === "object" ? raw : {};
+  Object.assign(l, meta);
+  if (Array.isArray(l.levels)) for (const lv of l.levels) for (const c of lv.cards || []) {
+    if (c.type === "check" && Array.isArray(c.answer)) c.answer = c.answer[0];
+    if (c.type === "check" && typeof c.answer === "string") c.answer = Number(c.answer);
+  }
+  if (Array.isArray(l.quiz?.questions)) l.quiz.questions.forEach((q, i) => {
+    q.id = `q${i + 1}`;
+    if (Number.isInteger(q.answer)) q.answer = [q.answer];
+    if (q.type !== "single" && q.type !== "multi") q.type = Array.isArray(q.answer) && q.answer.length > 1 ? "multi" : "single";
+    if (q.type === "multi" && Array.isArray(q.answer) && q.answer.length === 1) q.type = "single";
+  });
+  if (l.kind === "review" && l.concepts) l.focus = (meta.focus || []).filter((f) => f in l.concepts);
+  return l;
+}
+
+function validateLesson(l) {
+  const errs = [], need = (c, m) => { if (!c) errs.push(m); }, str = (v) => typeof v === "string" && v.trim().length > 0;
+  const concepts = l.concepts && typeof l.concepts === "object" ? l.concepts : {};
+  const cids = new Set(Object.keys(concepts));
+  need(str(l.title), "title required");
+  need(cids.size >= 2, "concepts needs at least 2 entries");
+  for (const c of cids) need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c) && str(concepts[c]), `concept "${c}" must be kebab-case with a label`);
+  if (l.kind === "review") need(Array.isArray(l.focus) && l.focus.length > 0, "review focus concepts must be in concepts");
+  need(Array.isArray(l.levels) && l.levels.length >= 3 && l.levels.length <= 7, "levels: 3-7 required");
+  (l.levels || []).forEach((lv, i) => {
+    const at = `levels[${i}]`;
+    need(str(lv.title), `${at}.title required`);
+    need(cids.has(lv.concept), `${at}.concept "${lv.concept}" not in concepts`);
+    need(Array.isArray(lv.cards) && lv.cards.length >= 2, `${at} needs 2+ cards`);
+    let practice = false;
+    (lv.cards || []).forEach((c, j) => {
+      const ct = `${at}.cards[${j}]`;
+      if (c?.type === "text") need(str(c.md), `${ct}.md required`);
+      else if (c?.type === "terms") need(Array.isArray(c.items) && c.items.length >= 1 && c.items.every((t) => str(t.term) && str(t.def)), `${ct}.items need term+def`);
+      else if (c?.type === "check") { practice = true; need(str(c.q) && Array.isArray(c.options) && c.options.length >= 2 && c.options.length <= 5 && c.options.every(str), `${ct} needs q and 2-5 options`); need(Number.isInteger(c.answer) && c.answer >= 0 && c.answer < (c.options || []).length, `${ct}.answer must index options`); need(str(c.explain), `${ct}.explain required`); }
+      else if (c?.type === "order") { practice = true; need(str(c.prompt) && Array.isArray(c.items) && c.items.length >= 3 && c.items.length <= 7 && c.items.every(str) && new Set(c.items).size === c.items.length, `${ct} needs prompt and 3-7 unique items`); need(str(c.explain), `${ct}.explain required`); }
+      else errs.push(`${ct}.type must be text, terms, check or order`);
+    });
+    need(practice, `${at} needs a check or order card`);
+  });
+  const qs = Array.isArray(l.quiz?.questions) ? l.quiz.questions : [];
+  need(qs.length >= 8 && qs.length <= 15, "quiz.questions: 8-15 required");
+  qs.forEach((q, i) => {
+    const at = `quiz.questions[${i}]`;
+    need(cids.has(q.concept), `${at}.concept "${q.concept}" not in concepts`);
+    need(str(q.q) && Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 6 && q.options.every(str) && new Set(q.options).size === q.options.length, `${at} needs q and 2-6 unique options`);
+    const a = Array.isArray(q.answer) ? q.answer : [];
+    need(a.length >= 1 && a.every((x) => Number.isInteger(x) && x >= 0 && x < (q.options || []).length) && new Set(a).size === a.length, `${at}.answer must be option indexes`);
+    if (q.type === "multi") need(a.length >= 2, `${at}: multi needs 2+ answers`);
+    need(str(q.explain), `${at}.explain required`);
+  });
+  const tested = new Set(qs.map((q) => q.concept));
+  for (const lv of l.levels || []) need(tested.has(lv.concept), `level concept "${lv.concept}" has no quiz question`);
+  if (l.kind === "review" && qs.length && Array.isArray(l.focus)) need(qs.filter((q) => l.focus.includes(q.concept)).length / qs.length >= 0.6, "at least 60% of quiz questions must target the focus concepts");
+  return errs;
+}
+
+async function askJson(prompt) {
+  GEN.ctl = new AbortController();
+  return cap.sample.json(prompt, {
+    signal: GEN.ctl.signal, modelTier: "default", cache: false,
+    onText: ({ text }) => {
+      GEN.chars = text.length;
+      const titles = [...text.matchAll(/"title"\s*:\s*"([^"]{3,90})"/g)];
+      if (titles.length) GEN.peek = titles[titles.length - 1][1];
+      updateGenUI();
+    },
+  });
+}
+
+function endGen() {
+  // after Stop/Dismiss: refresh the chapter page, or leave the results page in place
+  const g = GEN; GEN = null;
+  if (g?.onResults && resultsShown) { const box = $("#gen"); if (box) box.innerHTML = `<p class="muted" style="margin:0">Review stopped. You can have Claude write it later from the chapter page.</p>`; }
+  else rerender();
+}
+async function generate(n, kind, opts = {}) {
+  if (GEN || !cap.sample) return;
+  const ls = lessonsFor(n), pc = PROFILE.chapters[n];
+  let id, meta, prompt, lock = null;
+  if (kind === "lesson") {
+    const nums = Object.values(allLessons()).filter((l) => l.chapter === n && l.kind === "lesson").map((l) => parseId(l.id).n);
+    id = `ch${pad2(n)}-lesson-${nums.length ? Math.max(...nums) + 1 : 1}`;
+    meta = { id, chapter: n, kind: "lesson", created: today(), sources: NOTES.chapters.find((x) => x.n === n).pages.map((p) => `wiki/concepts/${p}.md`) };
+    prompt = lessonPrompt(n, ls.filter((l) => l.kind === "lesson"));
+  } else {
+    const last = pc.last, base = lessonById(last.lessonId);
+    if (!base) { toast("The quiz this review is based on isn't available."); return; }
+    const nums = Object.values(reviews).filter((l) => l.chapter === n).map((l) => parseId(l.id).n);
+    id = `ch${pad2(n)}-review-${nums.length ? Math.max(...nums) + 1 : 1}`;
+    const focus = [...new Set(last.answers.filter((a) => !a.correct).map((a) => a.concept))];
+    meta = { id, chapter: n, kind: "review", created: today(), sources: NOTES.chapters.find((x) => x.n === n).pages.map((p) => `wiki/concepts/${p}.md`), basedOnAttempt: last.id, focus };
+    prompt = reviewPrompt(n, base, last, pc);
+  }
+  GEN = { chapter: n, kind, id, chars: 0, peek: "", status: "writing", onResults: !!opts.onResults };
+  if ($("#gen")) updateGenUI(); else rerender();
+
+  // one writer per shared lesson: take a short lease so classmates don't write the same one twice
+  if (kind === "lesson" && me.sharedMode === "db") {
+    try {
+      lock = cap.db.doc(`locks/${id}`);
+      const r = await lock.acquire({ holder: me.id || "anon-" + Math.random().toString(36).slice(2), ttlMs: 300000 });
+      if (!r.acquired) { GEN.status = "waiting"; updateGenUI(); waitForShared(id); return; }
+      const existing = await cap.db.doc(`lessons/${id}`).get();
+      if (existing.exists) { GEN = null; rerender(); return; }
+    } catch { /* no lease: write it anyway */ }
+  }
+
+  try {
+    let lesson = normalize(await askJson(prompt), meta);
+    let errs = validateLesson(lesson);
+    if (errs.length) {
+      GEN.status = "checking"; GEN.chars = 0; updateGenUI();
+      const fix = `This lesson JSON breaks these rules:\n- ${errs.join("\n- ")}\n\nReturn the corrected lesson as ONLY the JSON object, changing as little as possible.\n${FORMAT}\n\nLESSON JSON:\n${JSON.stringify(lesson)}`;
+      lesson = normalize(await askJson(fix), meta);
+      errs = validateLesson(lesson);
+      if (errs.length) throw { code: "invalid_lesson", message: errs.slice(0, 3).join("; ") };
+    }
+    if (kind === "lesson") await saveLesson(lesson); else await saveReview(lesson);
+    const done = GEN; GEN = null;
+    toast(kind === "review" ? "Your review is ready." : "Lesson ready.");
+    if (done.onResults && resultsShown) showReviewReady(lesson); else rerender();
+  } catch (e) {
+    if (e?.code === "cancelled") { endGen(); return; }
+    GEN.status = "error";
+    GEN.error = e?.code === "invalid_lesson" ? "Claude's lesson didn't pass the format check twice. Try again." : SAMPLE_ERR[e?.code] || "Something went wrong while Claude was writing. Try again.";
+    updateGenUI();
+  }
+}
+function waitForShared(id) {
+  const t = setInterval(() => {
+    if (shared[id]) { clearInterval(t); GEN = null; rerender(); }
+  }, 1500);
+  setTimeout(() => { clearInterval(t); if (GEN?.status === "waiting") { GEN = null; rerender(); } }, 320000);
+}
+
+// ===================== play =====================
+function startPlay(id, quizOnly) {
+  const lesson = lessonById(id);
+  if (!lesson) {
+    view.innerHTML = sharedLoaded ? `<div class="panel"><h2>That lesson isn't here</h2><p class="muted">It may have been written in another browser. Pick a chapter from the map.</p><a class="btn primary" href="#">Chapter map</a></div>` : `<p class="muted">Loading lessons…</p>`;
+    return;
+  }
+  S = { lesson, phase: quizOnly ? "boss" : "lesson", li: 0, ci: 0, checks: 0, liveXp: 0, qi: 0, answers: [], combo: 0, bestCombo: 0, qPerms: lesson.quiz.questions.map((q) => perm(q.options.length)) };
+  renderPlay();
+}
+function header() {
+  const l = S.lesson;
+  const nodes = l.levels.map((lv, i) => `<span class="node ${S.phase === "lesson" ? (i < S.li ? "done" : i === S.li ? "now" : "") : "done"}" title="${esc(lv.title)}">${i + 1}</span>`);
+  nodes.push(`<span class="node boss ${S.phase === "quiz" || S.phase === "boss" ? "now" : ""}" title="Boss quiz">Q</span>`);
+  return `<p style="margin:0"><a href="#ch-${l.chapter}">← Chapter ${l.chapter}</a></p>
+    <div class="qhead"><span><span class="tag ${l.kind}">${l.kind === "review" ? "Review" : "Lesson"}</span> ${esc(l.title)}</span><span class="combo">${S.liveXp ? `+${S.liveXp} XP` : ""}</span></div>
+    <div class="path" aria-label="Progress">${nodes.join('<span class="link"></span>')}</div>`;
+}
+function renderPlay() {
+  if (S.phase === "lesson") return renderCard();
+  if (S.phase === "levelDone") return renderLevelDone();
+  if (S.phase === "boss") return renderBoss();
+  if (S.phase === "quiz") return renderQuestion();
+}
+function nextCard() { if (S.ci < S.lesson.levels[S.li].cards.length - 1) { S.ci++; renderPlay(); } else { S.phase = "levelDone"; renderPlay(); } }
+function feedback(ok, xp, body) { return `<div class="feedback ${ok ? "good" : "bad"}"><strong>${ok ? "Correct" : "Not quite"}${ok && xp ? `<span class="pop">+${xp} XP</span>` : ""}</strong><div class="md">${body}</div></div>`; }
+
+function renderCard() {
+  const lv = S.lesson.levels[S.li], card = lv.cards[S.ci];
+  const practice = card.type === "check" || card.type === "order";
+  view.innerHTML = `<div class="player">${header()}<section class="panel" style="display:grid;gap:14px">
+    <div class="kicker">Level ${S.li + 1} · ${esc(S.lesson.concepts[lv.concept] || lv.concept)} · ${S.ci + 1}/${lv.cards.length}</div>
+    <h2 style="margin:0">${esc(lv.title)}</h2><div id="body" style="display:grid;gap:12px"></div>
+    <div class="actions"><button class="btn primary" id="cont" ${practice ? "hidden" : ""}>Continue</button></div></section></div>`;
+  const body = $("#body"), cont = $("#cont");
+  cont.addEventListener("click", nextCard);
+  const done = (ok, html) => { if (ok) { S.checks++; S.liveXp += XP.check; } $("#fb").innerHTML = feedback(ok, XP.check, html); cont.hidden = false; cont.focus(); };
+
+  if (card.type === "text") body.innerHTML = `<div class="md">${md(card.md)}</div>`;
+  if (card.type === "terms") {
+    body.innerHTML = `<p class="hint" style="margin:0">Say each definition to yourself, then tap the card to check.</p><div class="terms">${card.items.map((t, i) => `<button class="term" data-i="${i}" aria-expanded="false"><b>${inline(t.term)}</b><span class="def">Tap to reveal</span></button>`).join("")}</div>`;
+    body.querySelectorAll(".term").forEach((b) => b.addEventListener("click", () => {
+      const on = !b.classList.contains("flipped"); b.classList.toggle("flipped", on); b.setAttribute("aria-expanded", String(on));
+      b.querySelector(".def").innerHTML = on ? inline(card.items[Number(b.dataset.i)].def) : "Tap to reveal";
+    }));
+  }
+  if (card.type === "check") {
+    const order = perm(card.options.length);
+    body.innerHTML = `<div class="md">${md(card.q)}</div><div class="opts">${order.map((oi, k) => `<button class="opt" data-oi="${oi}" data-key="${k + 1}"><span class="key">${KEYS[k]}</span><span>${inline(card.options[oi])}</span></button>`).join("")}</div><div id="fb"></div>`;
+    body.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => {
+      const pick = Number(b.dataset.oi);
+      body.querySelectorAll(".opt").forEach((o) => { o.disabled = true; const oi = Number(o.dataset.oi); if (oi === card.answer) o.classList.add("right"); else if (oi === pick) o.classList.add("wrong"); });
+      done(pick === card.answer, md(card.explain));
+    }));
+  }
+  if (card.type === "order") {
+    let pool = shuffle(card.items); if (pool.every((x, i) => x === card.items[i])) pool.reverse();
+    const placed = [];
+    const draw = (checked) => {
+      body.innerHTML = `<div class="md">${md(card.prompt)}</div><p class="hint" style="margin:0">Tap the items in order. Tap a placed item to take it back.</p>
+        <div class="slots">${card.items.map((_, i) => { const v = placed[i]; return `<div class="slot ${v == null ? "" : checked ? (v === card.items[i] ? "filled right" : "filled wrong") : "filled"}" data-i="${i}" ${v != null && !checked ? 'role="button" tabindex="0"' : ""}>${v == null ? "" : inline(v)}</div>`; }).join("")}</div>
+        <div class="pool">${pool.map((v, i) => `<button class="btn" data-p="${i}">${inline(v)}</button>`).join("")}</div>
+        ${checked ? "" : `<div class="actions"><button class="btn" id="chk" ${placed.length === card.items.length ? "" : "disabled"}>Check order</button></div>`}<div id="fb"></div>`;
+      if (checked) return;
+      body.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => { placed.push(pool.splice(Number(b.dataset.p), 1)[0]); draw(false); }));
+      body.querySelectorAll(".slot.filled").forEach((s) => { const back = () => { pool.push(...placed.splice(Number(s.dataset.i))); draw(false); }; s.addEventListener("click", back); s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); back(); } }); });
+      $("#chk").addEventListener("click", () => {
+        const ok = placed.every((v, i) => v === card.items[i]); draw(true);
+        done(ok, (ok ? "" : `<ol>${card.items.map((v) => `<li>${inline(v)}</li>`).join("")}</ol>`) + md(card.explain));
+      });
+    };
+    draw(false);
+  }
+}
+function renderLevelDone() {
+  const last = S.li === S.lesson.levels.length - 1;
+  view.innerHTML = `<div class="player">${header()}<section class="panel hero"><div class="kicker">Level ${S.li + 1} cleared</div><div class="big">${S.li + 1}/${S.lesson.levels.length}</div>
+    <p class="muted" style="margin:0">${esc(S.lesson.levels[S.li].title)} · ${S.liveXp} XP from practice so far</p>
+    <div class="actions" style="justify-content:center;margin-top:10px"><button class="btn primary" id="go">${last ? "On to the boss quiz" : "Next level"}</button></div></section></div>`;
+  $("#go").addEventListener("click", () => { if (last) S.phase = "boss"; else { S.li++; S.ci = 0; S.phase = "lesson"; } renderPlay(); });
+  $("#go").focus();
+}
+function renderBoss() {
+  view.innerHTML = `<div class="player">${header()}<section class="panel hero"><div class="kicker">Boss quiz</div><h2 style="margin:0">${S.lesson.quiz.questions.length} questions</h2>
+    <p class="muted" style="max-width:52ch">${XP.correct} XP per right answer. Three in a row starts a combo for bonus XP, and a perfect score adds ${XP.perfect}. 60% earns bronze, 80% silver, 90% gold. Anything you miss becomes your next review.</p>
+    <div class="actions" style="justify-content:center"><button class="btn primary" id="go">Start the quiz</button></div></section></div>`;
+  $("#go").addEventListener("click", () => { S.phase = "quiz"; S.qi = 0; renderPlay(); });
+  $("#go").focus();
+}
+function renderQuestion() {
+  const qs = S.lesson.quiz.questions, q = qs[S.qi], order = S.qPerms[S.qi], multi = q.type === "multi";
+  view.innerHTML = `<div class="player">${header()}<section class="panel" style="display:grid;gap:12px">
+    <div class="qhead"><span id="qcount">Question ${S.qi + 1} of ${qs.length} · ${esc(S.lesson.concepts[q.concept] || q.concept)}</span><span class="combo">${S.combo >= 2 ? `Combo ×${S.combo}` : ""}</span></div>
+    <div class="progress"><i style="width:${(100 * S.qi) / qs.length}%"></i></div>
+    <h2 style="margin:0">${inline(q.q)}</h2>${multi ? `<p class="hint" style="margin:0">Select all that apply.</p>` : ""}
+    <div class="opts">${order.map((oi, k) => `<button class="opt" data-oi="${oi}" data-key="${k + 1}" ${multi ? 'aria-pressed="false"' : ""}><span class="key">${KEYS[k]}</span><span>${inline(q.options[oi])}</span></button>`).join("")}</div>
+    <div id="fb"></div>
+    <div class="actions">${multi ? `<button class="btn primary" id="check" disabled>Check</button>` : ""}<button class="btn primary" id="nextq" hidden>${S.qi === qs.length - 1 ? "See results" : "Next question"}</button></div></section></div>`;
+  const opts = [...view.querySelectorAll(".opt")];
+  const finish = (chosen) => {
+    const ok = chosen.length === q.answer.length && q.answer.every((a) => chosen.includes(a));
+    opts.forEach((o) => { o.disabled = true; o.classList.remove("picked"); const oi = Number(o.dataset.oi); if (q.answer.includes(oi)) o.classList.add("right"); else if (chosen.includes(oi)) o.classList.add("wrong"); });
+    S.answers.push({ qid: q.id, chosen });
+    S.combo = ok ? S.combo + 1 : 0; S.bestCombo = Math.max(S.bestCombo, S.combo);
+    const bonus = ok && S.combo >= 3 ? XP.comboStep * (S.combo - 2) : 0;
+    if (ok) S.liveXp += XP.correct + bonus;
+    $("#fb").innerHTML = feedback(ok, ok ? XP.correct + bonus : 0, md(q.explain));
+    if ($("#check")) $("#check").hidden = true;
+    $("#nextq").hidden = false; $("#nextq").focus();
+  };
+  if (multi) {
+    const sel = new Set();
+    opts.forEach((o) => o.addEventListener("click", () => { const oi = Number(o.dataset.oi); sel.has(oi) ? sel.delete(oi) : sel.add(oi); o.classList.toggle("picked", sel.has(oi)); o.setAttribute("aria-pressed", String(sel.has(oi))); $("#check").disabled = !sel.size; }));
+    $("#check").addEventListener("click", () => finish([...sel]));
+  } else opts.forEach((o) => o.addEventListener("click", () => finish([Number(o.dataset.oi)])));
+  $("#nextq").addEventListener("click", () => { if (S.qi < qs.length - 1) { S.qi++; renderQuestion(); } else submit(); });
+}
+
+// ===================== grading + results =====================
+function grade() {
+  const l = S.lesson, given = new Map(S.answers.map((a) => [a.qid, a.chosen]));
+  let combo = 0, comboXp = 0, score = 0;
+  const answers = l.quiz.questions.map((q) => {
+    const chosen = given.get(q.id) || [];
+    const correct = chosen.length === q.answer.length && q.answer.every((a) => chosen.includes(a));
+    if (correct) { score++; combo++; if (combo >= 3) comboXp += XP.comboStep * (combo - 2); } else combo = 0;
+    return { qid: q.id, concept: q.concept, chosen, answer: q.answer, correct };
+  });
+  const total = answers.length, pct = Math.round((100 * score) / total);
+  const checksTotal = l.levels.reduce((n, lv) => n + lv.cards.filter((c) => c.type === "check" || c.type === "order").length, 0);
+  const checks = Math.min(S.checks, checksTotal);
+  const xp = checks * XP.check + score * XP.correct + comboXp + (score === total ? XP.perfect : 0);
+  return { id: "a" + Date.now(), lessonId: l.id, kind: l.kind, date: new Date().toISOString(), score, total, pct, xp, answers };
+}
+function applyAttempt(a, l) {
+  const p = PROFILE, t = today();
+  if (p.streak.lastDay !== t) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yd = `${y.getFullYear()}-${pad2(y.getMonth() + 1)}-${pad2(y.getDate())}`;
+    p.streak.current = p.streak.lastDay === yd ? p.streak.current + 1 : 1;
+    p.streak.best = Math.max(p.streak.best, p.streak.current); p.streak.lastDay = t;
+  }
+  const prevLevel = 1 + Math.floor(p.xp / LEVEL_XP);
+  p.xp += a.xp;
+  const ch = p.chapters[l.chapter] || { best: 0, medal: "none", attempts: 0, concepts: {}, history: [] };
+  const prevMedal = ch.medal;
+  ch.attempts++; ch.best = Math.max(ch.best, a.pct); ch.medal = medalFor(ch.best); ch.last = a;
+  ch.history = [...(ch.history || []), { lessonId: a.lessonId, date: a.date, pct: a.pct }].slice(-60);
+  for (const x of a.answers) {
+    const c = ch.concepts[x.concept] || { label: l.concepts[x.concept], seen: 0, correct: 0, last: null };
+    c.label = l.concepts[x.concept] || c.label; c.seen++; if (x.correct) c.correct++; c.last = x.correct;
+    ch.concepts[x.concept] = c;
+  }
+  p.chapters[l.chapter] = ch;
+  return { levelUp: 1 + Math.floor(p.xp / LEVEL_XP) > prevLevel, newMedal: ch.medal !== prevMedal && ch.medal !== "none" ? ch.medal : null };
+}
+async function submit() {
+  const l = S.lesson, a = grade(), info = applyAttempt(a, l), bestCombo = S.bestCombo;
+  renderStats();
+  try { await saveProfile(); } catch { toast("Couldn't save your score. It's kept for this visit."); }
+  S = null;
+  const ch = PROFILE.chapters[l.chapter], stars = a.pct >= 90 ? 3 : a.pct >= 80 ? 2 : a.pct >= 60 ? 1 : 0;
+  const qById = new Map(l.quiz.questions.map((q) => [q.id, q]));
+  const missed = a.answers.filter((x) => !x.correct);
+  const level = 1 + Math.floor(PROFILE.xp / LEVEL_XP);
+  view.innerHTML = `<div class="player"><p style="margin:0"><a href="#ch-${l.chapter}">← Chapter ${l.chapter}</a></p>
+    <section class="panel hero"><div class="stars" aria-label="${stars} of 3 stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? "on" : ""}">★</span>`).join("")}</div>
+      <div class="big">${a.pct}%</div><p class="muted" style="margin:0">${a.score} of ${a.total} correct · ${esc(l.title)}</p>
+      <div class="kpis"><div class="kpi"><b>+${a.xp}</b><span>XP earned</span></div><div class="kpi"><b>${level}</b><span>Level · ${PROFILE.xp} XP</span></div>
+        <div class="kpi"><b>${bestCombo}</b><span>Best combo</span></div><div class="kpi"><b>${PROFILE.streak.current}</b><span>Day streak</span></div>
+        <div class="kpi"><b><span class="medal ${ch.medal}">${MEDAL[ch.medal][0]}</span></b><span>${MEDAL[ch.medal][1]} · best ${ch.best}%</span></div></div></section>
+    ${missed.length ? `<section class="panel" style="display:grid;gap:12px"><h2 style="margin:0">Your review</h2><div id="gen"></div></section>
+      <section style="display:grid;gap:10px"><h2 style="margin:0">What you missed</h2>${missed.map((x) => { const q = qById.get(x.qid); return `<div class="miss"><div class="q">${inline(q.q)}</div><div><span class="muted">You chose:</span> ${x.chosen.length ? x.chosen.map((i) => inline(q.options[i])).join("; ") : "nothing"}</div><div><span class="muted">Answer:</span> ${x.answer.map((i) => inline(q.options[i])).join("; ")}</div><div class="md">${md(q.explain)}</div></div>`; }).join("")}</section>`
+      : `<section class="panel"><h2>Flawless</h2><p class="muted" style="margin:0">Every question right. Pick another chapter, or ask for a new practice set from the chapter page.</p></section>`}
+    <div class="actions"><a class="btn primary" href="#ch-${l.chapter}">Back to chapter</a><a class="btn" href="#quiz-${l.id}">Retry quiz</a><a class="btn" href="#">Chapter map</a></div></div>`;
+  if (info.levelUp) toast(`Level up! You're level ${level}.`); else if (info.newMedal) toast(`New medal: ${MEDAL[info.newMedal][1]}`);
+  resultsShown = true;
+  if (missed.length) {
+    // Claude starts writing the review right away; the learner can stop it.
+    if (cap.sample && !GEN) generate(l.chapter, "review", { onResults: true });
+    else if (GEN) $("#gen").innerHTML = `<p class="muted" style="margin:0">Claude is busy writing another lesson. Open the chapter page afterwards to get your review.</p>`;
+    else $("#gen").innerHTML = `<p class="muted" style="margin:0">Open this page on claude.ai to have Claude write a review of what you missed.</p>`;
+  }
+}
+function showReviewReady(lesson) {
+  const box = $("#gen");
+  if (!box || S) { toast("Your review is ready on the chapter page."); return; }
+  box.innerHTML = `<p style="margin-top:0"><strong>${esc(lesson.title)}</strong></p><p class="hint">${lesson.levels.length} levels re-teaching what you missed, then ${lesson.quiz.questions.length} new questions.</p><div class="actions"><a class="btn primary" href="#play-${lesson.id}">Start my review</a></div>`;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!S || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^[1-6]$/.test(e.key)) { const b = view.querySelector(`.opt[data-key="${e.key}"]:not(:disabled)`); if (b) { b.click(); e.preventDefault(); } }
+});
+
+boot();
+</script>

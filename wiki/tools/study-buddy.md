@@ -4,8 +4,8 @@ status: active
 created: 2026-11-30
 updated: 2026-11-30
 tags: [tool, course, study]
-aliases: [study buddy, /study-buddy, lesson player]
-sources: [study/, .claude/skills/study-buddy/SKILL.md]
+aliases: [study buddy, /study-buddy, lesson player, study buddy web]
+sources: [study/, study/web/, .claude/skills/study-buddy/SKILL.md, "https://claude.ai/artifact/4zFG1oMZJ25ixWZca6EqV7"]
 ---
 # Study buddy (gamified lessons and quizzes)
 
@@ -28,6 +28,21 @@ what the user got wrong, with new questions on those concepts.
   - `node study/review-brief.mjs <n>`: prints the latest attempt's misses and weakest concepts for a review.
   - `study/chapters.json`: chapter to wiki page map, mirroring the hub page.
 - No secrets involved.
+
+## Web version (claude.ai page, added 2026-11-30)
+- Live at https://claude.ai/artifact/4zFG1oMZJ25ixWZca6EqV7 (private to the user until shared from its Share menu).
+- Source: `study/web/index.html` + `study/web/notes.json` (the chapter notes Claude writes from). After editing wiki
+  pages, run `node study/web/build-notes.mjs`, then republish the page with `notes.json` as a file.
+- **Opening a chapter with no lesson makes Claude write one** from that chapter's notes (the page's `sample`
+  capability, on the viewer's own Claude plan). Finishing a quiz with misses makes Claude write a review aimed at them.
+  A chapter at gold offers a new practice set. Lessons are format-checked; one automatic fix pass if they fail.
+- Data (page database): `lessons/<id>` shared library; `locks/<id>` so two classmates don't write the same lesson;
+  `data/users/<id>/profile` (XP, streak, medals, last attempt per chapter) with `reviews/` under it, private per person;
+  `board/<id>` class standings (each person writes only their own; the owner can tidy).
+- **Sharing with classmates:** they need a Claude account. Invited as **Editor**, they add to the shared library and
+  their scores sync. Invited as **Viewer**, they can still play and get Claude-written lessons, but those lessons and
+  their scores stay in their own browser and they don't appear in the standings.
+- Seeded with `ch05-lesson-1` from `study/lessons/`. The local player and `/study-buddy` skill still work, separately.
 
 ## How we use it
 - in [[sye-6490]]: one lesson per chapter, built from its `wiki/concepts/` pages (exact wording
