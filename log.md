@@ -95,3 +95,8 @@ type: log
 - agent: claude-code
 - what: Published the study buddy as a claude.ai page (https://claude.ai/artifact/4zFG1oMZJ25ixWZca6EqV7) from study/web/. Opening a chapter with no lesson makes Claude write one from the bundled wiki notes (study/web/notes.json); a quiz with misses makes Claude write a review on them. Shared lesson library, private per-person progress and reviews, class standings, browser fallback for view-only classmates. Seeded ch05-lesson-1. Not yet tested end to end with Claude writing a lesson.
 - pages: [[study-buddy]], [[sye-6490]]
+
+## [2026-11-30 20:45] query | ai-flashcards | Gap analysis: AI flashcard idea vs the study buddy
+- agent: claude-code
+- what: Wrote up the group's AI-graded flashcard idea (PDF upload, rubrics, Jev grading, spaced repetition, weak topics, teach it back, boss battle) and compared it with study/. Main finding: the study buddy is a multiple-choice lesson/quiz app with no rubrics, free-text answers or spaced-repetition schedule; weak topics is mostly done and the boss battle is partly done. Step 1 is about 25–30% done.
+- pages: [[ai-flashcards]], [[study-buddy]], [[sye-6490]]

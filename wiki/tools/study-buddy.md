@@ -48,6 +48,7 @@ what the user got wrong, with new questions on those concepts.
 - in [[sye-6490]]: one lesson per chapter, built from its `wiki/concepts/` pages (exact wording
   from `raw/docs/C<n>-ocr.md`). Medals: 60% bronze, 80% silver, 90% gold.
 - First lesson: `ch05-lesson-1`, chapter 5 [[needs-analysis]] (6 levels, 13-question quiz).
+- Starting point for [[ai-flashcards]] (AI-graded flashcards with spaced repetition); that page lists what carries over and what's missing.
 
 ## Gotchas
 - Don't edit a lesson after its quiz has been taken; attempts point at lesson ids. Write a new one.
