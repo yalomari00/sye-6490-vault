@@ -67,6 +67,9 @@ create table public.appeals (
   created_at timestamptz not null default now()
 );
 
+-- New Supabase projects may not expose new tables to the API, so grant access explicitly.
+grant select, insert, update, delete on public.decks, public.cards, public.card_state, public.reviews, public.appeals to authenticated;
+
 -- Each person reads and writes only their own rows.
 do $$
 declare t text;

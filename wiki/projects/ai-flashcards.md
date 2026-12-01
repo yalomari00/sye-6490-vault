@@ -65,6 +65,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - Code: `flashcards/` in `yalomari00/sye-6490-vault` (private), branch `flashcards-phase1`. Setup guide: `flashcards/README.md`.
 - Run: `npm install` then `npm run dev` in `flashcards/` (needs `.env.local`, see `.env.example`). Preview entry `flashcards` in `.claude/launch.json` (port 4700).
 - Deploy: Vercel, Root Directory `flashcards` (not deployed yet).
+- Supabase: project `ai-flashcards` (ref `acuktkfohzwonxqizseq`, free plan, org "HasanM99's Org"), made 2026-11-30. Migration run; Confirm email off. URL and publishable key are in `flashcards/.env.local`; the database password is with the user.
 
 ## Stack
 - Next.js 16.4.6 (App Router, Cache Components, `proxy.ts` instead of middleware), React 19.3, TypeScript.
