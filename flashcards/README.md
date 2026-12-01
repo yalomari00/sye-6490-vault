@@ -11,7 +11,7 @@ Status: Phase 1 is done and online. **Each user adds their own API keys on the S
 ## What you need (one time)
 
 1. **A Supabase project** (free) at supabase.com.
-   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**. Do the same with `002_user_settings.sql`.
+   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**. Do the same with `002_user_settings.sql` and `003_study_settings.sql`, in order.
    2. Open **Authentication → Sign In / Providers → Email**. For class testing, turn off **Confirm email**.
    3. Open **Project Settings → API**. Copy the **Project URL** and the **publishable key**.
 2. **An encryption key** for `APP_ENCRYPTION_KEY`: run `openssl rand -base64 32`. Keep it. If it changes, users must enter their keys again.
@@ -71,7 +71,7 @@ Notes:
 | `app/decks/[id]/cards/` | Check the cards: approve, change, delete. |
 | `app/study/[deckId]/` | Study: answer, grade, feedback, chapter page, appeal. |
 | `app/api/reviews/` | Grading and appeals. |
-| `app/settings/`, `app/api/settings/` | Each user's AI choice and API keys (tested, then saved encrypted). |
+| `app/settings/`, `app/api/settings/` | Each user's AI choice, API keys (tested, then saved encrypted), number of cards, level of detail, and daily limits. |
 | `lib/ai/` | One client each for Claude (SDK), ChatGPT (Responses API) and Gemini (generateContent), all with the user's key. |
 | `lib/settings.ts`, `lib/crypto.ts` | Load and decrypt a user's keys on the server. |
 | `lib/cards.ts` | The card-writing prompt and the card check. |
@@ -99,3 +99,8 @@ The app adds up the weights of the met points:
 | less than 50% | Again |
 
 If the answer says something wrong, the grade is at most Hard.
+
+## Study settings (Settings page)
+
+- **Number of cards** (5 to 40) and **level of detail** (Basic, Standard, Detailed) change the prompt for new decks only (`lib/cards.ts`).
+- **New cards per day** and **reviews per day** apply to each deck. A day starts at midnight in the user's time zone (saved from the browser). The study page shows overdue reviews first, then new cards, within what is left of each limit (`lib/queries.ts`, `lib/day.ts`).

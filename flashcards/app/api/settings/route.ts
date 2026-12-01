@@ -5,7 +5,8 @@ import { encryptSecret } from "@/lib/crypto";
 import { checkAiKey, PROVIDERS } from "@/lib/ai";
 import { checkJevKey } from "@/lib/jev";
 import { aiErrorMessage, isBadKey } from "@/lib/errors";
-import { KEY_NAMES, loadSettingsRow, type KeyName, type StoredKeys } from "@/lib/settings";
+import { CARD_DETAILS, KEY_NAMES, loadSettingsRow, prefsOf, type KeyName, type StoredKeys } from "@/lib/settings";
+import { isTimeZone } from "@/lib/day";
 
 export const maxDuration = 60;
 
@@ -13,6 +14,16 @@ const Body = z.object({
   provider: z.enum(PROVIDERS).optional(),
   set: z.partialRecord(z.enum(KEY_NAMES), z.string().trim().min(10).max(500)).optional(),
   remove: z.array(z.enum(KEY_NAMES)).optional(),
+  prefs: z
+    .object({
+      card_count: z.number().int().min(5).max(40),
+      card_detail: z.enum(CARD_DETAILS),
+      new_per_day: z.number().int().min(0).max(500),
+      reviews_per_day: z.number().int().min(0).max(2000),
+      time_zone: z.string().max(64).refine(isTimeZone),
+    })
+    .partial()
+    .optional(),
 });
 
 async function checkKey(name: KeyName, key: string) {
@@ -26,8 +37,13 @@ export async function PUT(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "A key is too short or too long." }, { status: 400 });
-  const { provider, set = {}, remove = [] } = parsed.data;
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Some values are not in the allowed range. Cards: 5 to 40. New cards: 0 to 500. Reviews: 0 to 2000. Keys: 10 to 500 characters." },
+      { status: 400 },
+    );
+  }
+  const { provider, set = {}, remove = [], prefs = {} } = parsed.data;
 
   const row = await loadSettingsRow(supabase);
   const keys: StoredKeys = { ...row.keys };
@@ -56,10 +72,12 @@ export async function PUT(request: Request) {
     user_id: user.id,
     card_provider: provider ?? row.card_provider,
     keys,
+    ...prefsOf(row),
+    ...prefs,
     updated_at: new Date().toISOString(),
   });
   if (error) return NextResponse.json({ error: "The app could not save your settings." }, { status: 500 });
 
   const hints = Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, v!.hint]));
-  return NextResponse.json({ provider: provider ?? row.card_provider, hints, results });
+  return NextResponse.json({ provider: provider ?? row.card_provider, hints, results, prefs: { ...prefsOf(row), ...prefs } });
 }

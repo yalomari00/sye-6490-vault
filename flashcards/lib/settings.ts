@@ -12,17 +12,48 @@ export const KEY_LABEL: Record<KeyName, string> = {
 };
 
 export type StoredKeys = Partial<Record<KeyName, { enc: string; hint: string }>>;
-export type SettingsRow = { card_provider: Provider; keys: StoredKeys };
+
+export const CARD_DETAILS = ["basic", "standard", "detailed"] as const;
+export type CardDetail = (typeof CARD_DETAILS)[number];
+
+export type StudyPrefs = {
+  card_count: number;
+  card_detail: CardDetail;
+  new_per_day: number;
+  reviews_per_day: number;
+  time_zone: string;
+};
+
+export type SettingsRow = { card_provider: Provider; keys: StoredKeys } & StudyPrefs;
+
+export const DEFAULT_SETTINGS: SettingsRow = {
+  card_provider: "claude",
+  keys: {},
+  card_count: 20,
+  card_detail: "standard",
+  new_per_day: 20,
+  reviews_per_day: 100,
+  time_zone: "UTC",
+};
 
 export type UserSettings = {
   provider: Provider;
   keys: Partial<Record<KeyName, string>>;
   hints: Partial<Record<KeyName, string>>;
+  prefs: StudyPrefs;
 };
 
 export async function loadSettingsRow(supabase: SupabaseClient): Promise<SettingsRow> {
-  const { data } = await supabase.from("user_settings").select("card_provider, keys").maybeSingle<SettingsRow>();
-  return data ?? { card_provider: "claude", keys: {} };
+  const { data } = await supabase
+    .from("user_settings")
+    .select("card_provider, keys, card_count, card_detail, new_per_day, reviews_per_day, time_zone")
+    .maybeSingle<SettingsRow>();
+  return data ? { ...DEFAULT_SETTINGS, ...data } : DEFAULT_SETTINGS;
+}
+
+export function prefsOf(row: SettingsRow): StudyPrefs {
+  const { card_count, card_detail, new_per_day, reviews_per_day, time_zone } = row;
+  return { card_count, card_detail, new_per_day, reviews_per_day, time_zone };
 }
 
 export async function loadSettings(supabase: SupabaseClient, userId: string): Promise<UserSettings> {
@@ -39,7 +70,7 @@ export async function loadSettings(supabase: SupabaseClient, userId: string): Pr
       console.error(`stored ${name} key could not be decrypted`, e);
     }
   }
-  return { provider: row.card_provider, keys, hints };
+  return { provider: row.card_provider, keys, hints, prefs: prefsOf(row) };
 }
 
 // The user's own AI for cards and feedback, or null when they have not saved a key for it.

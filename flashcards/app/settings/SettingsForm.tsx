@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const noSubscribe = () => () => {};
+// The browser's time zone; null while the page renders on the server.
+function useTimeZone(): string | null {
+  return useSyncExternalStore(noSubscribe, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => null);
+}
 import type { Provider } from "@/lib/ai/types";
+import type { CardDetail, StudyPrefs } from "@/lib/settings";
 
 type KeyName = Provider | "typesafe";
 
@@ -20,14 +27,35 @@ const KEYS: { id: KeyName; label: string; where: string; url: string }[] = [
 
 type Result = { ok: boolean; message: string };
 
+const DETAIL_CHOICES: { id: CardDetail; label: string; text: string }[] = [
+  { id: "basic", label: "Basic", text: "Only the main ideas and the key terms. Short answers." },
+  { id: "standard", label: "Standard", text: "The main ideas, with why, how and compare questions." },
+  { id: "detailed", label: "Detailed", text: "The main ideas and the details: numbers, examples, lists and steps." },
+];
+
+function NumberField({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+  return (
+    <label>
+      {label}
+      <input type="number" inputMode="numeric" min={min} max={max} step={1} value={Number.isNaN(value) ? "" : value} style={{ maxWidth: 140 }} onChange={(e) => onChange(e.target.valueAsNumber)} />
+      <span className="muted small" style={{ fontWeight: 400 }}>{hint}</span>
+    </label>
+  );
+}
+
 export default function SettingsForm({
   initialProvider,
   initialHints,
+  initialPrefs,
 }: {
   initialProvider: Provider;
   initialHints: Partial<Record<KeyName, string>>;
+  initialPrefs: StudyPrefs;
 }) {
+  const timeZone = useTimeZone();
   const [provider, setProvider] = useState<Provider>(initialProvider);
+  const [prefs, setPrefs] = useState<StudyPrefs>(initialPrefs);
+  const setPref = <K extends keyof StudyPrefs>(k: K, v: StudyPrefs[K]) => setPrefs((p) => ({ ...p, [k]: v }));
   const [hints, setHints] = useState(initialHints);
   const [drafts, setDrafts] = useState<Partial<Record<KeyName, string>>>({});
   const [results, setResults] = useState<Partial<Record<KeyName, Result>>>({});
@@ -49,6 +77,7 @@ export default function SettingsForm({
       if (!res.ok) throw new Error(json.error || "The app could not save your settings.");
       setProvider(json.provider);
       setHints(json.hints);
+      if (json.prefs) setPrefs(json.prefs);
       setResults(json.results ?? {});
       setDrafts((d) => {
         const next = { ...d };
@@ -64,6 +93,8 @@ export default function SettingsForm({
   }
 
   const set = Object.fromEntries(Object.entries(drafts).filter(([, v]) => v && v.trim()));
+  const { card_count, card_detail, new_per_day, reviews_per_day } = prefs;
+  const prefsToSave = { card_count, card_detail, new_per_day, reviews_per_day, ...(timeZone ? { time_zone: timeZone } : {}) };
   const missingMain = !hints[provider];
 
   return (
@@ -87,6 +118,51 @@ export default function SettingsForm({
           ))}
         </div>
         {missingMain && <p className="note">Add a key for this AI below. Without it, the app cannot make cards.</p>}
+      </section>
+
+      <section className="panel stack">
+        <h2>Cards from a PDF</h2>
+        <NumberField
+          label="Number of cards"
+          hint="The AI makes about this number of cards for each chapter: 5 to 40."
+          value={prefs.card_count}
+          min={5}
+          max={40}
+          onChange={(n) => setPref("card_count", n)}
+        />
+        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+          <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Level of detail</legend>
+          {DETAIL_CHOICES.map((d) => (
+            <label key={d.id} className="row" style={{ fontWeight: 500, flexWrap: "nowrap", alignItems: "flex-start" }}>
+              <input type="radio" name="detail" style={{ width: "auto", marginTop: 4 }} checked={prefs.card_detail === d.id} onChange={() => setPref("card_detail", d.id)} />
+              <span>
+                {d.label} <span className="muted small" style={{ fontWeight: 400 }}>— {d.text}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="muted small">These settings apply to new decks. They do not change decks that you already have.</p>
+      </section>
+
+      <section className="panel stack">
+        <h2>Daily study</h2>
+        <NumberField
+          label="New cards per day"
+          hint="The highest number of cards that you see for the first time each day, for each deck: 0 to 500."
+          value={prefs.new_per_day}
+          min={0}
+          max={500}
+          onChange={(n) => setPref("new_per_day", n)}
+        />
+        <NumberField
+          label="Reviews per day"
+          hint="The highest number of cards that you see again each day, for each deck: 0 to 2000."
+          value={prefs.reviews_per_day}
+          min={0}
+          max={2000}
+          onChange={(n) => setPref("reviews_per_day", n)}
+        />
+        <p className="muted small">A new day starts at midnight in your time zone{timeZone ? ` (${timeZone})` : ""}.</p>
       </section>
 
       <section className="panel stack">
@@ -129,7 +205,7 @@ export default function SettingsForm({
 
       {error && <p className="error">{error}</p>}
       <div className="row">
-        <button className="btn primary" disabled={busy} onClick={() => save({ provider, set })}>
+        <button className="btn primary" disabled={busy} onClick={() => save({ provider, set, prefs: prefsToSave })}>
           {busy ? "The app tests your keys. Please wait…" : "Save settings"}
         </button>
         {saved && !busy && <span className="muted small">The app saved your settings.</span>}

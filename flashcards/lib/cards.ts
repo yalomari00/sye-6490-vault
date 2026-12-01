@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AiClient } from "./ai";
+import type { CardDetail } from "./settings";
 import { longSentences, MAX_STE_WORDS, STE_RULES } from "./ste";
 import type { RubricPoint } from "./types";
 
@@ -24,25 +25,52 @@ export type NewCard = {
   source_quote: string;
 };
 
-const SYSTEM = `You write study flashcards from one chapter of a textbook, attached as a PDF.
-Each card asks an open question that the learner answers in their own words in 1-4 sentences.
+export type CardOptions = { count: number; detail: CardDetail };
+
+const DETAIL: Record<CardDetail, { focus: string; rubric: string; answer: string }> = {
+  basic: {
+    focus: "Cover only the most important ideas and the key terms of the chapter. Keep each card simple.",
+    rubric: "2-3 points",
+    answer: "1-2 sentences",
+  },
+  standard: {
+    focus: 'Cover the chapter\'s main ideas. Prefer "why", "how", "compare" and "apply this to the example" questions over bare definitions, but include the key definitions.',
+    rubric: "2-5 points",
+    answer: "1-4 sentences",
+  },
+  detailed: {
+    focus: "Cover the main ideas and also the important details: numbers, examples, lists, steps, conditions and exceptions that the chapter gives. Include definitions, comparisons and application questions.",
+    rubric: "3-5 points",
+    answer: "2-4 sentences",
+  },
+};
+
+export function countRange(count: number): [number, number] {
+  return [Math.max(3, Math.round(count * 0.7)), Math.round(count * 1.3) + 2];
+}
+
+function systemPrompt({ count, detail }: CardOptions) {
+  const d = DETAIL[detail];
+  return `You write study flashcards from one chapter of a textbook, attached as a PDF.
+Each card asks an open question that the learner answers in their own words in ${d.answer}.
 An AI grader later checks the answer against the card's rubric, so the rubric must be precise.
 
 Rules:
 - Use only facts in the PDF. Don't invent facts, numbers, names or examples.
 - Ignore page headers, footers and watermarks. Never copy names, email addresses or ID numbers printed in the margins or watermarks into a card.
 - Ignore built-in quiz widgets and their hints; write your own questions.
-- Make 12-25 cards that cover the chapter's main ideas, in the order the chapter teaches them.
-- Prefer "why", "how", "compare" and "apply this to the example" questions over bare definitions, but include the key definitions.
+- Make ${count} cards (a few more or fewer is fine if the chapter needs it), in the order the chapter teaches them.
+- ${d.focus}
 - No yes/no questions. One idea per card. No two cards that test the same thing.
-- rubric: 2-5 points that a full answer must contain. Each point is one checkable idea, written as a short statement. weight: 1, 2 or 3 (3 = essential).
-- model_answer: a full answer in 1-4 sentences that meets every rubric point.
+- rubric: ${d.rubric} that a full answer must contain. Each point is one checkable idea, written as a short statement. weight: 1, 2 or 3 (3 = essential).
+- model_answer: a full answer in ${d.answer} that meets every rubric point.
 - topic: a short label (2-5 words) for the part of the chapter the card comes from. Cards from the same part share the same label. Use 3-10 topics in total.
 - source_page: the PDF page number (the first page is 1) where the answer is taught.
 - source_quote: a short exact quote (at most 30 words) from that page that supports the answer.
 
 ${STE_RULES}
 These rules apply to question, rubric, model_answer and topic. They do not apply to source_quote: copy it exactly from the page.`;
+}
 
 function normalize(raw: z.infer<typeof GeneratedCard>[]): NewCard[] {
   return raw.map((c) => ({
@@ -58,9 +86,10 @@ function normalize(raw: z.infer<typeof GeneratedCard>[]): NewCard[] {
   }));
 }
 
-export function validateCards(cards: NewCard[], pageCount: number): string[] {
+export function validateCards(cards: NewCard[], pageCount: number, count: number): string[] {
   const errors: string[] = [];
-  if (cards.length < 8 || cards.length > 40) errors.push(`there are ${cards.length} cards; make 12-25`);
+  const [min, max] = countRange(count);
+  if (cards.length < min || cards.length > max) errors.push(`there are ${cards.length} cards; make about ${count} (${min}-${max})`);
   const seen = new Set<string>();
   cards.forEach((c, i) => {
     const at = `card ${i + 1}`;
@@ -117,7 +146,14 @@ async function shortenLongSentences(ai: AiClient, cards: NewCard[]) {
   }
 }
 
-export async function generateCards(ai: AiClient, pdfBytes: ArrayBuffer, title: string, pageCount: number): Promise<NewCard[]> {
+export async function generateCards(
+  ai: AiClient,
+  pdfBytes: ArrayBuffer,
+  title: string,
+  pageCount: number,
+  options: CardOptions,
+): Promise<NewCard[]> {
+  const SYSTEM = systemPrompt(options);
   const pdf = await ai.uploadPdf(pdfBytes, title);
   const first = await ai.askJson({
     system: SYSTEM,
@@ -128,7 +164,7 @@ export async function generateCards(ai: AiClient, pdfBytes: ArrayBuffer, title: 
     maxTokens: 64000,
   });
   let cards = normalize(first.cards);
-  let errors = validateCards(cards, pageCount);
+  let errors = validateCards(cards, pageCount, options.count);
   if (!errors.length) {
     await shortenLongSentences(ai, cards);
     return cards;
@@ -143,7 +179,7 @@ export async function generateCards(ai: AiClient, pdfBytes: ArrayBuffer, title: 
     maxTokens: 64000,
   });
   cards = normalize(fixed.cards);
-  errors = validateCards(cards, pageCount);
+  errors = validateCards(cards, pageCount, options.count);
   if (errors.length) throw new Error(`The cards did not pass the check two times: ${errors.slice(0, 3).join("; ")}`);
   await shortenLongSentences(ai, cards);
   return cards;

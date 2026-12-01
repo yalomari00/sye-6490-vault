@@ -140,3 +140,8 @@ type: log
 - agent: claude-code
 - what: Added a Settings page and user_settings table (migration 002, run in Supabase): users pick Claude, ChatGPT or Gemini and save their own Claude/ChatGPT/Gemini/Jev keys, tested then AES-256-GCM encrypted (APP_ENCRYPTION_KEY in .env.local and Vercel). New lib/ai/ clients for the 3 providers. Grading: Jev with the user's key, else the user's AI. Removed the owner's ANTHROPIC_API_KEY and TYPESAFE_API_KEY from Vercel (user approved). Tested with fake keys against all 4 real servers; real ChatGPT/Gemini card writing not tested (no keys).
 - pages: [[ai-flashcards]], [[2026-12-01-per-user-api-keys]], [[2026-11-30-flashcards-stack]]
+
+## [2026-12-01 03:40] log | ai-flashcards | Card count, detail level and daily limits
+- agent: claude-code
+- what: Settings page now has number of cards (5-40), level of detail (basic/standard/detailed) for new decks, and new cards / reviews per day for each deck, reset at midnight in the user's time zone. Migration 003 run in Supabase. Tested locally: settings persist, limits shape the home and study pages (e.g. 3 reviews + 5 new minus today's answers = "Card 1 of 3"), limit message, out-of-range refused. Card count/detail not tested with a real AI (no key).
+- pages: [[ai-flashcards]]

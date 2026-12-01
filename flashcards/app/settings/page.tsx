@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import TopBar from "@/components/TopBar";
-import { loadSettingsRow } from "@/lib/settings";
+import { loadSettingsRow, prefsOf } from "@/lib/settings";
 import SettingsForm from "./SettingsForm";
 
 export default function SettingsPage() {
@@ -33,7 +33,7 @@ async function Settings() {
         The app uses only your own API keys. You pay your AI company for what you use. The app encrypts each key before
         it saves the key. After you save a key, nobody can see it again. The page shows only its last 4 characters.
       </p>
-      <SettingsForm initialProvider={row.card_provider} initialHints={hints} />
+      <SettingsForm initialProvider={row.card_provider} initialHints={hints} initialPrefs={prefsOf(row)} />
     </>
   );
 }

@@ -108,3 +108,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-12-01 — Jev connected; the user chose Jev-only grading (no Claude fallback).
 - 2026-12-01 — users can delete a deck (Delete deck button; removes cards, answers and the PDF).
 - 2026-12-01 — per-user API keys; ChatGPT and Gemini added; owner keys removed from Vercel.
+- 2026-12-01 — study settings: number of cards (5-40), level of detail (basic/standard/detailed), new cards and reviews per day for each deck (Anki-style, midnight in the user's time zone). Migration 003.

@@ -43,7 +43,10 @@ export async function POST(request: NextRequest) {
   try {
     const { data: pdf, error: dlError } = await supabase.storage.from("pdfs").download(pdfPath);
     if (dlError || !pdf) throw new Error("The app could not read the PDF.");
-    const cards = await generateCards(ai, await pdf.arrayBuffer(), title, pageCount);
+    const cards = await generateCards(ai, await pdf.arrayBuffer(), title, pageCount, {
+      count: settings.prefs.card_count,
+      detail: settings.prefs.card_detail,
+    });
 
     const { error: insError } = await supabase.from("cards").insert(
       cards.map((c, i) => ({ ...c, deck_id: deck.id, position: i })),

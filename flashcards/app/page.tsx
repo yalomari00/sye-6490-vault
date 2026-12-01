@@ -6,6 +6,7 @@ import TopBar from "@/components/TopBar";
 import DeleteDeckButton from "@/components/DeleteDeckButton";
 import { deckCounts } from "@/lib/queries";
 import { loadSettingsRow } from "@/lib/settings";
+import { startOfToday } from "@/lib/day";
 import type { DeckRow } from "@/lib/types";
 
 export default function HomePage() {
@@ -22,10 +23,10 @@ async function Decks() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const [{ data: decks }, counts, settings] = await Promise.all([
+  const settings = await loadSettingsRow(supabase);
+  const [{ data: decks }, counts] = await Promise.all([
     supabase.from("decks").select("*").order("created_at", { ascending: false }).returns<DeckRow[]>(),
-    deckCounts(supabase),
-    loadSettingsRow(supabase),
+    deckCounts(supabase, settings, startOfToday(settings.time_zone)),
   ]);
   const hasAiKey = Boolean(settings.keys[settings.card_provider]);
 
@@ -47,7 +48,11 @@ async function Decks() {
         <p className="panel muted">You have no decks. Upload a chapter PDF. The AI will make the cards.</p>
       )}
       {decks?.map((deck) => {
-        const { drafts, approved, due } = counts.get(deck.id) ?? { drafts: 0, approved: 0, due: 0 };
+        const c = counts.get(deck.id);
+        const drafts = c?.drafts ?? 0;
+        const approved = c?.approved ?? 0;
+        const due = c?.today ?? 0;
+        const limited = Boolean(c && c.today < c.reviewsDue + c.newWaiting);
         return (
           <section key={deck.id} className="panel stack">
             <div className="spread">
@@ -58,7 +63,7 @@ async function Decks() {
             {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
             {deck.status === "ready" && (
               <p className="muted small">
-                {approved} approved · {drafts} to check · {due} due now
+                {approved} approved · {drafts} to check · {due} to study today{limited ? " (daily limit)" : ""}
               </p>
             )}
             <div className="row">
@@ -69,7 +74,7 @@ async function Decks() {
               )}
               {deck.status === "ready" && approved > 0 && (
                 <Link href={`/study/${deck.id}`} className={`btn ${!drafts && due ? "primary" : ""}`}>
-                  {due ? `Study ${due} due cards` : "No cards are due"}
+                  {due ? `Study ${due} cards` : "No cards to study now"}
                 </Link>
               )}
               <DeleteDeckButton deckId={deck.id} title={deck.title} />
