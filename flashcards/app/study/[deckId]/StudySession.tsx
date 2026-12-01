@@ -10,7 +10,6 @@ export type StudyCard = { id: string; question: string; topic: string; source_pa
 type Result = {
   reviewId: string;
   grade: GradeName;
-  grader: "jev" | "claude";
   confidence: number;
   feedback: string;
   met: RubricPoint[];
@@ -215,7 +214,7 @@ function ResultPanel({
         <span className="row">
           <span className={`grade ${grade}`}>{LABEL[grade]}</span>
           <span className="muted small">
-            Graded by {result.grader === "jev" ? "Jev" : "Claude"} · confidence {Math.round(result.confidence * 100)}%
+            Graded by Jev · confidence {Math.round(result.confidence * 100)}%
           </span>
         </span>
         <span className="muted small">Comes back {whenDue(nextDue)}</span>

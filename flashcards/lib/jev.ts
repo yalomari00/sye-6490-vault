@@ -18,12 +18,17 @@ export function jevConfigured(): boolean {
 export async function jevJudge(
   card: { question: string; rubric: RubricPoint[]; model_answer: string },
   answer: string,
+  appealReason?: string,
 ): Promise<JevJudgment> {
+  // On appeal the learner's reason is part of the state, but a point still counts only if the answer states it.
+  const appealNote = appealReason
+    ? " The learner's appeal reason may point to where the answer says it, but count only what the learner's answer itself states."
+    : "";
   const questions: Record<string, NoulQuestion> = {};
   for (const p of card.rubric) {
     questions[p.id] = {
       type: "noul",
-      instructions: `Does the learner's answer clearly state this idea: "${p.text}"? Different wording is fine. A vague hint or a related but different idea is not.`,
+      instructions: `Does the learner's answer clearly state this idea: "${p.text}"? Different wording is fine. A vague hint or a related but different idea is not.${appealNote}`,
     };
   }
   questions.misconception = {
@@ -36,7 +41,12 @@ export async function jevJudge(
     headers: { Authorization: `Bearer ${process.env.TYPESAFE_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
-      state: { flashcard_question: card.question, model_answer: card.model_answer, learner_answer: answer },
+      state: {
+        flashcard_question: card.question,
+        model_answer: card.model_answer,
+        learner_answer: answer,
+        ...(appealReason ? { learner_appeal_reason: appealReason } : {}),
+      },
       questions,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { gradeAnswer } from "@/lib/grader";
+import { gradeAnswer, GradingError } from "@/lib/grader";
 import { nextState, type StoredState } from "@/lib/schedule";
 import type { CardRow } from "@/lib/types";
 
@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     result = await gradeAnswer(card, answer);
   } catch (e) {
     console.error("grading failed", e);
-    return NextResponse.json({ error: "The grader didn't answer. Try again." }, { status: 502 });
+    const message = e instanceof GradingError ? e.message : "Grading failed. Try again.";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 
   const now = new Date();
@@ -65,7 +66,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     reviewId: review.id,
     grade: result.grade,
-    grader: result.grader,
     confidence: result.confidence,
     feedback: result.feedback,
     met: result.met,

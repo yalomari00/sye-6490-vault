@@ -3,7 +3,7 @@
 Upload a chapter PDF. Claude makes question cards with a rubric. You check the cards. Then you study:
 you type an answer, the AI grades it against the rubric, and the app schedules the card (spaced repetition).
 
-Status: Phase 1 is done and online. Jev (TypeSafe AI) grades the answers when `TYPESAFE_API_KEY` is set; otherwise, or if Jev fails, Claude grades. Each answer shows which AI graded it.
+Status: Phase 1 is done and online. Only Jev (TypeSafe AI) grades answers and appeals; it needs `TYPESAFE_API_KEY`. Claude writes the cards and the feedback text.
 
 ## What you need (one time)
 
@@ -12,7 +12,7 @@ Status: Phase 1 is done and online. Jev (TypeSafe AI) grades the answers when `T
    2. Open **Authentication → Sign In / Providers → Email**. For class testing, turn off **Confirm email**.
    3. Open **Project Settings → API**. Copy the **Project URL** and the **publishable key**.
 2. **An Anthropic API key** from console.anthropic.com → API keys.
-3. **A TypeSafe API key** for Jev, from the TypeSafe console. Optional: without it, Claude grades.
+3. **A TypeSafe API key** for Jev, from the TypeSafe console. Required: without it, answers can't be graded.
 4. **Node.js 20.9 or newer.**
 
 ## Run it on your computer
@@ -69,7 +69,7 @@ Notes:
 | `app/api/reviews/` | Grading and appeals. |
 | `lib/cards.ts` | The card-writing prompt and the card check. |
 | `lib/jev.ts` | Calls Jev (TypeSafe `POST /v1/systemone`) to check each rubric point. |
-| `lib/grader.ts` | Picks the grader (Jev, then Claude) and sets the grade from the rubric points met. |
+| `lib/grader.ts` | Sets the grade from the points Jev marks as met; Claude writes the feedback text. |
 | `lib/schedule.ts` | Spaced repetition (ts-fsrs). |
 | `supabase/migrations/` | Database tables and access rules. |
 
@@ -77,7 +77,8 @@ Notes:
 
 **Jev** (`lib/jev.ts`) gets one yes/no question per rubric point ("Does the answer state this idea?") and one more ("Does the answer state something wrong?").
 A point is met when Jev's probability is 0.5 or more. Jev doesn't write text, so Claude writes the feedback from Jev's result.
-If Jev has no key, returns an error, or takes more than 15 seconds, **Claude** grades instead (`lib/grader.ts`). Appeals are always checked by Claude.
+There is no other grader: if Jev has no key, returns an error, or takes more than 15 seconds, the app shows an error and the learner tries again.
+Appeals also go to Jev, with the learner's reason added; a point still counts only if the answer itself states it.
 
 The app adds up the weights of the met points:
 

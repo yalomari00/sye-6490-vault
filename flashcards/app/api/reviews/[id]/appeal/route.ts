@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { reviewAppeal } from "@/lib/grader";
+import { reviewAppeal, GradingError } from "@/lib/grader";
 import { nextState, type StoredState } from "@/lib/schedule";
 import type { CardRow, GradeName, RubricPoint } from "@/lib/types";
 
@@ -49,10 +49,11 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
 
   let result;
   try {
-    result = await reviewAppeal(card, review.answer_text, review.met_points.map((p) => p.id), parsed.data.reason);
+    result = await reviewAppeal(card, review.answer_text, parsed.data.reason);
   } catch (e) {
     console.error("appeal grading failed", e);
-    return NextResponse.json({ error: "The grader didn't answer. Try again." }, { status: 502 });
+    const message = e instanceof GradingError ? e.message : "Grading failed. Try again.";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 
   const changed = result.grade !== review.grade;
