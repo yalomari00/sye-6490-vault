@@ -2,7 +2,7 @@
 type: project
 status: active
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [project, study, flashcards, spaced-repetition, nextjs, supabase]
 aliases: [AI flashcard website, AI-graded flashcards]
 sources: [study/, study/web/index.html, study/lib.mjs, .claude/skills/study-buddy/SKILL.md]
@@ -83,12 +83,18 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - Not tested yet: the "changed" result of an appeal (recompute logic is unit-tested), the 31 MB C14.pdf, Vercel.
 - **Per-user API keys (2026-12-01)**: each user saves their own keys on the Settings page (tested, then AES-256-GCM encrypted in `user_settings`) and picks Claude, ChatGPT or Gemini for cards and feedback. Jev grades with the user's Jev key; without one, the user's AI grades. The owner's Anthropic and Jev keys were removed from Vercel. Tested: encryption, request formats (fake replies), all 4 key checks against the real servers with fake keys. **Not tested with real ChatGPT or Gemini keys yet.**
 
+- **Save progress and carousel (2026-12-01)**: study sessions (`study_sessions`, migration 005, run in Supabase) keep the cards, done cards, current card and unsent answers; the same day's session continues after the learner leaves. Previous / Later / swipe / arrow keys / dots; a card stays until it is answered. Tested locally: resume after a visit to Settings (same card, draft and confidence kept), swipe and keys.
+- **Phase 3 (2026-12-01)**: teach it back (`/decks/[id]/teach`, the user's AI plays a confused student, max 12 messages, feedback lists explained / missed / wrong points) and boss battle (`/decks/[id]/boss`, 10 weakest cards, 3 lives, combo XP, gold/silver/bronze medal, best score in the browser; quick questions only when the user has no key). Tested locally: a full won battle (bronze, 80 XP) and a lost battle with a temporary quick-question deck (since deleted); teach page and topic picker up to the AI call. **Not tested with a real AI key:** the teach-it-back chat and written answers in the boss battle.
+- **Manual UI test (2026-12-01)**: guide in `flashcards/testing/README.md` (10 short tests), report template `flashcards/testing/results/_TEMPLATE.md`; reports go in `flashcards/testing/results/YYYY-MM-DD-name.md`.
+
 ## Next steps
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
 - [ ] Make a deck on the live site and check that card writing finishes within the 300-second limit.
 - [ ] Add the git commit email to the Vercel account (or invite deployers to the team) so `vercel deploy --prod` works without the git-free copy.
 - [x] Phase 2: confidence rating, voice answers, weak topics (2026-12-01).
-- [ ] Phase 3: teach it back, boss battle.
+- [x] Phase 3: teach it back, boss battle (2026-12-01).
+- [ ] Classmates run the manual UI test (`flashcards/testing/README.md`) and put reports in `flashcards/testing/results/`.
+- [ ] Test teach it back and written answers in the boss battle with a real AI key.
 
 ## Key decisions
 - [[2026-12-01-per-user-api-keys]] — each user brings their own AI keys (Claude, ChatGPT, Gemini, Jev); stored encrypted
@@ -110,4 +116,5 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-12-01 — per-user API keys; ChatGPT and Gemini added; owner keys removed from Vercel.
 - 2026-12-01 — study settings: number of cards (5-40), level of detail (basic/standard/detailed), new cards and reviews per day for each deck (Anki-style, midnight in the user's time zone). Migration 003.
 - 2026-12-01 — mobile-friendly redesign; Phase 2 done: confidence before each answer, Speak button (Web Speech API), weak topics page and practice mode.
+- 2026-12-01 — study progress saved (carousel); Phase 3 done: teach it back and boss battle; manual UI test guide for classmates.
 - 2026-12-01 — question formats: true/false, multiple choice, select all, fill in the blank (graded instantly in code) next to written answers; mix set per user in Settings. Migration 004.

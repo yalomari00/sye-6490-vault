@@ -160,3 +160,8 @@ type: log
 - agent: claude-code
 - what: Added true/false, multiple choice, select all that apply and fill in the blank next to written answers. Quick formats are graded instantly in code (lib/objective.ts), no AI call; select-all gives partial credit (Hard); fill-in-the-blank accepts variants and one typo. Settings "Question types" sets the percent of each format (must total 100%, presets). Card check page shows and edits each format; the server checks each edit against the format's rules. Migration 004 run in Supabase. Tested locally with a temporary 4-card test deck (since deleted): instant grades, partial credit, variant match, sure-but-wrong note, edit validation, mix persistence. Found and fixed: a true/false edit could replace its options; stale dev server module.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 08:30] log | ai-flashcards | Save progress, Phase 3, manual test guide
+- agent: claude-code
+- what: Study sessions save the card list, done cards, current card and unsent answers (migration 005 run in Supabase); the study page is a carousel (Previous/Later, swipe, arrow keys, dots) and a card stays until answered. Phase 3: teach it back (AI as a confused student, feedback on explained/missed/wrong points) and boss battle (10 weakest cards, 3 lives, combo XP, medals). Added flashcards/testing/ (10-step manual UI test and a report template). Tested locally: resume, swipe/keys, full won and lost battles. Not tested with a real AI key: teach-it-back chat, written answers in battle.
+- pages: [[ai-flashcards]]

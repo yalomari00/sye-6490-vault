@@ -98,6 +98,18 @@ async function Decks() {
                   Weak topics
                 </Link>
               )}
+            </div>
+            {deck.status === "ready" && approved > 0 && (
+              <div className="actions pair">
+                <Link href={`/decks/${deck.id}/teach`} className="btn small">
+                  Teach it back
+                </Link>
+                <Link href={`/decks/${deck.id}/boss`} className="btn small">
+                  Boss battle
+                </Link>
+              </div>
+            )}
+            <div className="actions">
               <DeleteDeckButton deckId={deck.id} title={deck.title} />
             </div>
           </section>

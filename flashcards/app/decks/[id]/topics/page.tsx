@@ -65,6 +65,12 @@ async function Topics({ params }: { params: Promise<{ id: string }> }) {
                 <Link className="btn primary" href={`/study/${deck.id}?practice=weak`}>
                   Practice weak topics
                 </Link>
+                <Link className="btn" href={`/decks/${deck.id}/teach?topic=${encodeURIComponent(weak[0].topic)}`}>
+                  Teach a weak topic back
+                </Link>
+                <Link className="btn" href={`/decks/${deck.id}/boss`}>
+                  Fight the boss
+                </Link>
               </div>
             )}
           </section>

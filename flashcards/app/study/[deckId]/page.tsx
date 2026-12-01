@@ -8,6 +8,7 @@ import { studyPlan } from "@/lib/queries";
 import { deckInsights } from "@/lib/topics";
 import { loadSettingsRow } from "@/lib/settings";
 import { startOfToday } from "@/lib/day";
+import { loadActiveSession, type SessionMode } from "@/lib/sessions";
 import type { DeckRow } from "@/lib/types";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -55,9 +56,34 @@ async function Study({
     </>
   );
 
+  const dayStart = startOfToday(settings.time_zone);
+  const mode: SessionMode = practice ? "weak" : "due";
+  const active = await loadActiveSession(supabase, deckId, mode, dayStart);
+  const session = (cards: StudyCard[]) =>
+    active ? (
+      <StudySession
+        key={active.session.id}
+        sessionId={active.session.id}
+        mode={mode}
+        cards={active.cards.map(toStudyCard)}
+        initialDone={active.session.done}
+        initialDrafts={active.session.drafts}
+        initialPosition={active.session.position}
+        pdfUrl={pdfUrl}
+        deckId={deck.id}
+      />
+    ) : (
+      <StudySession key="new" sessionId={null} mode={mode} cards={cards} pdfUrl={pdfUrl} deckId={deck.id} />
+    );
+  const resumed = active && (
+    <p className="note">
+      You continue your session from earlier: {Object.keys(active.session.done).length} of {active.cards.length} cards are done.
+    </p>
+  );
+
   // Practice: only cards from weak topics, outside the daily limits. Answers still update each card's schedule.
   if (practice) {
-    const { practice: cards } = await deckInsights(supabase, deckId);
+    const cards = active ? [] : (await deckInsights(supabase, deckId)).practice.map(toStudyCard);
     return (
       <>
         {header("Practice: weak topics")}
@@ -65,8 +91,9 @@ async function Study({
           These cards come from your weak topics. The cards that you missed most come first.{" "}
           <Link href={`/decks/${deck.id}/topics`}>See your topics</Link>.
         </p>
-        {cards.length ? (
-          <StudySession cards={cards.map(toStudyCard)} pdfUrl={pdfUrl} deckId={deck.id} />
+        {resumed}
+        {active || cards.length ? (
+          session(cards)
         ) : (
           <p className="panel">You have no weak topics in this deck now. Good work.</p>
         )}
@@ -74,7 +101,7 @@ async function Study({
     );
   }
 
-  const { queue, summary } = await studyPlan(supabase, deckId, settings, startOfToday(settings.time_zone));
+  const { queue, summary } = await studyPlan(supabase, deckId, settings, dayStart);
   const reviewsToday = Math.min(summary.reviewsDue, summary.reviewsLeft);
   const newToday = Math.min(summary.newWaiting, summary.newLeft);
   const atLimit =
@@ -88,8 +115,9 @@ async function Study({
         are {plural(settings.reviews_per_day, "review")} and {plural(settings.new_per_day, "new card")}.{" "}
         <Link href="/settings">Change the limits</Link>.
       </p>
-      {queue.length ? (
-        <StudySession cards={queue.map(toStudyCard)} pdfUrl={pdfUrl} deckId={deck.id} />
+      {resumed}
+      {active || queue.length ? (
+        session(queue.map(toStudyCard))
       ) : atLimit ? (
         <p className="panel">
           You reached your daily limit for this deck. Come back tomorrow. You can also{" "}

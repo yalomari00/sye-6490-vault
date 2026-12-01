@@ -16,7 +16,26 @@ const Body = z.object({
   chosen: z.array(z.number().int().min(0).max(9)).max(10).optional(),
   confidence: z.number().int().min(1).max(4),
   mode: z.enum(["typed", "voice"]).default("typed"),
+  sessionId: z.string().uuid().optional(),
 });
+
+// The card is done in the study session; its unsent answer is gone. The session ends when every card is done.
+async function markDone(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], sessionId: string, cardId: string, grade: string) {
+  const { data: session } = await supabase
+    .from("study_sessions")
+    .select("card_ids, done, drafts")
+    .eq("id", sessionId)
+    .maybeSingle<{ card_ids: string[]; done: Record<string, string>; drafts: Record<string, unknown> }>();
+  if (!session || !session.card_ids.includes(cardId)) return;
+  const done = { ...session.done, [cardId]: grade };
+  const drafts = { ...session.drafts };
+  delete drafts[cardId];
+  const finished = session.card_ids.every((id) => done[id]);
+  await supabase
+    .from("study_sessions")
+    .update({ done, drafts, status: finished ? "finished" : "active", updated_at: new Date().toISOString() })
+    .eq("id", sessionId);
+}
 
 type Graded = Omit<GradeResult, "grader"> & { grader: GradeResult["grader"] | "auto"; correct?: boolean; partial?: boolean };
 
@@ -26,7 +45,7 @@ export async function POST(request: Request) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Choose how sure you are. Then give an answer." }, { status: 400 });
-  const { cardId, answer, chosen, confidence, mode } = parsed.data;
+  const { cardId, answer, chosen, confidence, mode, sessionId } = parsed.data;
 
   const { data: card } = await supabase
     .from("cards")
@@ -86,6 +105,7 @@ export async function POST(request: Request) {
   if (error || !review) return NextResponse.json({ error: "The app could not save your answer." }, { status: 500 });
 
   await supabase.from("card_state").upsert({ card_id: cardId, due: next.due, fsrs: next });
+  if (sessionId) await markDone(supabase, sessionId, cardId, result.grade);
 
   return NextResponse.json({
     reviewId: review.id,

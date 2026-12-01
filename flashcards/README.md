@@ -69,7 +69,11 @@ Notes:
 | `app/decks/new/` | Upload a PDF. The browser sends it straight to Supabase Storage. |
 | `app/api/decks/route.ts` | Sends the PDF to the user's AI and saves the cards as drafts. |
 | `app/decks/[id]/cards/` | Check the cards: approve, change, delete. |
-| `app/study/[deckId]/` | Study: answer, grade, feedback, chapter page, appeal. |
+| `app/study/[deckId]/` | Study: answer, grade, feedback, chapter page, appeal. The cards are a carousel that saves progress. |
+| `app/api/sessions/`, `lib/sessions.ts` | Study sessions: which cards, which are done, the current card, unsent answers. |
+| `app/decks/[id]/teach/`, `app/api/teach/` | Teach it back: the user's AI plays a confused student. |
+| `app/decks/[id]/boss/`, `lib/boss.ts` | Boss battle with the weakest cards. |
+| `testing/` | Manual UI test guide and the folder for test reports. |
 | `app/api/reviews/` | Grading and appeals. |
 | `app/settings/`, `app/api/settings/` | Each user's AI choice, API keys (tested, then saved encrypted), number of cards, level of detail, and daily limits. |
 | `lib/ai/` | One client each for Claude (SDK), ChatGPT (Responses API) and Gemini (generateContent), all with the user's key. |
@@ -122,3 +126,20 @@ If the answer says something wrong, the grade is at most Hard.
 | Fill in the blank (`cloze`) | writes 1-3 words | the app: accepted answers, singular/plural, one typo in words of 5+ letters |
 
 A right quick answer is Good, or Easy when the learner chose "Very sure". The share of each format is set in Settings ("Question types", must total 100%); the AI gets exact counts (`mixCounts` in `lib/cards.ts`). Correct answers stay on the server until the learner answers. Appeals are possible for written answers and wrong fill-in-the-blank answers (the grader checks if the word means the same).
+
+## Study sessions (save progress)
+
+- A study session keeps its list of cards, the cards that are done (with grades), the current card and the unsent answers (table `study_sessions`, migration 005).
+- The browser starts a session on the first real visit (`POST /api/sessions`). The page itself only reads, so a prefetch never starts one.
+- The current card and the unsent answers are saved 0.8 s after a change (`PATCH /api/sessions/[id]`). An answer marks its card done (`/api/reviews` with `sessionId`).
+- When the learner comes back on the same day, the study page continues the newest session that has cards to do. A new day starts a new session.
+- The cards are a carousel: **Previous** / **Later** buttons, swipe left or right on a phone, ← and → keys, and dots to jump to a card. A card is never skipped: it stays until the learner answers it. After an answer, **Next card** goes to the next card that is not done.
+
+## Phase 3: teach it back, boss battle
+
+- **Teach it back** (`/decks/[id]/teach`): the learner picks a topic (weak topics first). The user's AI plays a confused student and asks one short question in each turn. It gets the topic's cards (questions, rubric points, model answers) as its only facts. The learner can send up to 12 messages (`lib/teach.ts`), then selects **Finish and get feedback**: the AI lists the points explained well, the points missed and the wrong statements. Needs an AI key. Nothing is saved.
+- **Boss battle** (`/decks/[id]/boss`): the boss uses the 10 weakest cards (`lib/boss.ts`: most "Again" grades, then most misses, then the lowest FSRS stability; unanswered cards fill the rest). Boss health = number of cards. A right answer (Good or Easy) takes 1 health. "Again" costs 1 of 3 lives. "Hard" does no damage and costs no life. A missed card comes back at the end of the line. XP: 10 for each hit, +5 for each step of a combo, +5 for Easy, +25 for each life left at the win. Medal: gold (3 lives left), silver (2), bronze (1). The best score is kept in the browser only. Answers go through `/api/reviews`, so they update the schedule. Without a Jev or AI key, the boss uses only quick questions.
+
+## Manual testing
+
+See [testing/README.md](testing/README.md). Reports go in `testing/results/` (copy `_TEMPLATE.md`).

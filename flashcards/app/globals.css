@@ -234,6 +234,23 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 8px; padding: 0; }
 .bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 999px; background: var(--ink); transition: width .3s ease; }
 .question { font: 500 clamp(22px, 5.4vw, 28px)/1.25 var(--serif); letter-spacing: -0.01em; }
+/* Study carousel: move between cards, answer them in any order. */
+.carousel-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.carousel-nav .btn { flex: 0 0 auto; }
+.carousel-count { text-align: center; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.dot { width: 12px; height: 12px; padding: 0; border-radius: 999px; border: 2px solid transparent; background: var(--surface-2); cursor: pointer; }
+.dot.started { background: var(--muted); opacity: .6; }
+.dot.done { background: var(--good); opacity: 1; }
+.dot.current { border-color: var(--ink); transform: scale(1.25); }
+.dot:disabled { cursor: default; }
+.swipe-hint { text-align: center; font-size: 13px; margin: 0; }
+@media (hover: hover) { .swipe-hint { display: none; } }
+.slide { display: grid; gap: 16px; touch-action: pan-y; }
+.slide.next { animation: slide-in-right .22s ease; }
+.slide.prev { animation: slide-in-left .22s ease; }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-24px); } }
 .kbd-hint { font-size: 13px; color: var(--muted); }
 @media (hover: none) { .kbd-hint { display: none; } }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -262,7 +279,7 @@ summary::marker { color: var(--muted); }
 
 .busy { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { .busy { animation: none; } .btn, .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .busy { animation: none; } .btn, .bar i { transition: none; } .slide.next, .slide.prev { animation: none; } }
 
 canvas.pdf-page { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 
@@ -341,3 +358,35 @@ canvas.pdf-page { width: 100%; height: auto; border: 1px solid var(--line); bord
 .mix-row .sub { display: block; color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 2px; }
 .mix-row .pct { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--muted); }
 .mix-row input { width: 76px; text-align: right; }
+
+/* Teach it back: a chat with a confused student. */
+.weak-tag { background: var(--bad-soft); color: var(--bad); margin-left: auto; }
+.option .hint { margin-left: auto; }
+.chat { display: grid; gap: 10px; max-height: 55dvh; overflow-y: auto; padding: 2px; }
+.bubble { margin: 0; padding: 10px 14px; border-radius: 18px; max-width: 88%; font-size: 15px; display: grid; gap: 2px; }
+.bubble b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.bubble.student { background: var(--surface-2); justify-self: start; border-bottom-left-radius: 6px; }
+.bubble.learner { background: var(--info-soft); border: 1px solid var(--line); justify-self: end; border-bottom-right-radius: 6px; }
+
+/* Boss battle */
+.boss-intro { text-align: center; justify-items: center; }
+.boss-intro .actions { justify-content: center; width: 100%; }
+.rules { text-align: left; margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; max-width: 52ch; }
+.boss-face { font-size: 64px; line-height: 1; }
+.boss-face.small { font-size: 36px; }
+.boss-face.defeated { animation: pop .5s ease; }
+.boss-face.hit { animation: shake .4s ease; }
+.boss-hud { display: grid; gap: 10px; position: sticky; top: 8px; z-index: 2; padding: 12px 16px; }
+.boss-hud > .spread:first-child { flex-wrap: nowrap; }
+.boss-hp { flex: 1; display: grid; gap: 6px; }
+.bar.hp { height: 10px; }
+.bar.hp i { background: var(--bad); }
+.hearts { font-size: 20px; letter-spacing: 4px; color: var(--bad); }
+.hearts .lost { color: var(--surface-2); }
+.medal { margin: 0; font: 700 15px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; padding: 10px 16px; border-radius: 999px; }
+.medal.gold { background: #f6e3a1; color: #6b4e00; }
+.medal.silver { background: #e3e4e8; color: #44474f; }
+.medal.bronze { background: #efcfb4; color: #6b3a12; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px) rotate(-6deg); } 40%, 80% { transform: translateX(6px) rotate(6deg); } }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .boss-face.hit, .boss-face.defeated { animation: none; } }
