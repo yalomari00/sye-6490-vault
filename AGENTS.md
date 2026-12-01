@@ -9,7 +9,7 @@ This vault is the **shared long-term memory** for every AI agent the user works 
 It follows the **Karpathy "LLM Wiki" pattern**: agents don't re-derive knowledge from scratch
 each session — they *compile* it once into a persistent, interlinked wiki and keep it current.
 
-Vault root: `C:\Users\yalom\Documents\AgentVault3` (forward-slash form: `C:/Users/yalom/Documents/AgentVault3`).
+Vault root: the root folder of this repository (`sye-6490-vault`), wherever it is cloned. All paths in this file are relative to it.
 The user reads this vault in **Obsidian**, so everything you write must be clean, linked Markdown.
 
 ---
@@ -23,7 +23,7 @@ The user reads this vault in **Obsidian**, so everything you write must be clean
 | **Schema** | `AGENTS.md` (this file), `templates/` | User + agents (with user's OK) | Changes to the rules need the user's approval. |
 
 ```
-AgentVault3/
+sye-6490-vault/
 ├── AGENTS.md            ← this manual (CLAUDE.md just points here)
 ├── index.md             ← catalog of every wiki page, one line each. READ FIRST.
 ├── log.md               ← append-only timeline of everything agents did
@@ -155,4 +155,4 @@ One line per page under its category: `- [[page-name]] — one-line summary (sta
   append to `log.md` in a single write.
 - Sign log entries with your agent name.
 - Hooks auto-commit the vault to git on session end, so history is recoverable
-  (`git -C C:/Users/yalom/Documents/AgentVault3 log`).
+  (`git log` from the repository root).

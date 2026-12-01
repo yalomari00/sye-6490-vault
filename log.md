@@ -100,3 +100,8 @@ type: log
 - agent: claude-code
 - what: Wrote up the group's AI-graded flashcard idea (PDF upload, rubrics, Jev grading, spaced repetition, weak topics, teach it back, boss battle) and compared it with study/. Main finding: the study buddy is a multiple-choice lesson/quiz app with no rubrics, free-text answers or spaced-repetition schedule; weak topics is mostly done and the boss battle is partly done. Step 1 is about 25–30% done.
 - pages: [[ai-flashcards]], [[study-buddy]], [[sye-6490]]
+
+## [2026-11-30 21:15] setup | sye-6490 | AGENTS.md: repo-relative vault root
+- agent: claude-code
+- what: Replaced the owner's Windows path (C:\Users\yalom\Documents\AgentVault3) in AGENTS.md with "the root folder of this repository", so classmates' cloud agents (Claude Code on the web, Codex, Jules) don't look for a folder that doesn't exist. Also renamed the folder diagram root to sye-6490-vault/ and changed the git history hint to `git log`.
+- pages: [[sye-6490]], [[AGENTS]]
