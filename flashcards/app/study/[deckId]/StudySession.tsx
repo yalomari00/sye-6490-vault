@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import PdfPage from "@/components/PdfPage";
+import SpeakButton from "@/components/SpeakButton";
 import type { GradeName, RubricPoint } from "@/lib/types";
 
 export type StudyCard = { id: string; question: string; topic: string; source_page: number | null };
@@ -35,6 +36,24 @@ type Appeal = {
 
 const LABEL: Record<GradeName, string> = { again: "Again", hard: "Hard", good: "Good", easy: "Easy" };
 
+const CONFIDENCE = [
+  { value: 1, label: "I do not know" },
+  { value: 2, label: "Not sure" },
+  { value: 3, label: "Sure" },
+  { value: 4, label: "Very sure" },
+] as const;
+
+const isRight = (g: GradeName) => g === "good" || g === "easy";
+
+// Compares how sure the learner was with how the answer did.
+function confidenceNote(confidence: number, grade: GradeName) {
+  if (confidence >= 3 && !isRight(grade))
+    return { kind: "error", text: "You were sure, but your answer missed some points. Read the feedback carefully. This card comes back soon." };
+  if (confidence <= 2 && isRight(grade))
+    return { kind: "success", text: "You were not sure, but your answer was good. You know more than you think." };
+  return null;
+}
+
 function whenDue(iso: string) {
   const plural = (n: number, unit: string) => `in ${n} ${unit}${n === 1 ? "" : "s"}`;
   const mins = Math.max(1, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
@@ -51,13 +70,16 @@ async function postJson<T>(url: string, body: object): Promise<T> {
   return json as T;
 }
 
-export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pdfUrl: string | null }) {
+export default function StudySession({ cards, pdfUrl, deckId }: { cards: StudyCard[]; pdfUrl: string | null; deckId?: string }) {
   const [i, setI] = useState(0);
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [grades, setGrades] = useState<GradeName[]>([]);
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [usedVoice, setUsedVoice] = useState(false);
+  const [sureButWrong, setSureButWrong] = useState(0);
 
   const card = cards[i];
 
@@ -70,11 +92,21 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
           You answered {grades.length} cards: {count("easy")} easy, {count("good")} good, {count("hard")} hard,{" "}
           {count("again")} again.
         </p>
+        {sureButWrong > 0 && (
+          <p className="note">
+            You were sure but wrong {sureButWrong} {sureButWrong === 1 ? "time" : "times"}. Look at these topics again.
+          </p>
+        )}
         <p className="muted small">The app shows each card again when it is due. It shows the cards with the grade &quot;Again&quot; first.</p>
         <div className="actions">
           <Link className="btn primary" href="/">
             Go to your decks
           </Link>
+          {deckId && (
+            <Link className="btn" href={`/decks/${deckId}/topics`}>
+              See your weak topics
+            </Link>
+          )}
         </div>
       </section>
     );
@@ -84,9 +116,15 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
     setBusy(true);
     setError(null);
     try {
-      const r = await postJson<Result>("/api/reviews", { cardId: card.id, answer });
+      const r = await postJson<Result>("/api/reviews", {
+        cardId: card.id,
+        answer,
+        confidence,
+        mode: usedVoice ? "voice" : "typed",
+      });
       setResult(r);
       setGrades((g) => [...g, r.grade]);
+      if (confidence !== null && confidence >= 3 && !isRight(r.grade)) setSureButWrong((n) => n + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "An error occurred. Try again.");
     } finally {
@@ -99,6 +137,8 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
     setAnswer("");
     setResult(null);
     setError(null);
+    setConfidence(null);
+    setUsedVoice(false);
   }
 
   return (
@@ -117,6 +157,23 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
 
       <section className="panel stack">
         <p className="question">{card.question}</p>
+        <fieldset>
+          <legend>How sure are you?</legend>
+          <div className="segmented" role="group" aria-label="How sure are you?">
+            {CONFIDENCE.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                className="seg"
+                aria-pressed={confidence === c.value}
+                disabled={busy || !!result}
+                onClick={() => setConfidence(c.value)}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <label>
           Your answer
           <textarea
@@ -125,16 +182,18 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
             placeholder="Write your answer in 1 to 4 sentences. Use your own words."
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && answer.trim() && !busy && !result) check();
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && answer.trim() && confidence && !busy && !result) check();
             }}
           />
         </label>
         {error && <p className="error">{error}</p>}
         {!result && (
           <div className="actions">
-            <button className="btn primary" disabled={!answer.trim() || busy} onClick={check}>
+            <SpeakButton value={answer} onChange={setAnswer} onUsed={() => setUsedVoice(true)} disabled={busy} />
+            <button className="btn primary" disabled={!answer.trim() || !confidence || busy} onClick={check}>
               {busy ? "The app grades your answer…" : "Check my answer"}
             </button>
+            {!confidence && answer.trim() && <span className="hint">Choose how sure you are first.</span>}
             <span className="kbd-hint">Ctrl/⌘ + Enter</span>
           </div>
         )}
@@ -144,6 +203,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
         <ResultPanel
           key={result.reviewId}
           result={result}
+          confidence={confidence ?? 0}
           pdfUrl={pdfUrl}
           last={i === cards.length - 1}
           onNext={next}
@@ -175,12 +235,14 @@ function Points({ met, missed }: { met: RubricPoint[]; missed: RubricPoint[] }) 
 
 function ResultPanel({
   result,
+  confidence,
   pdfUrl,
   last,
   onNext,
   onAppealed,
 }: {
   result: Result;
+  confidence: number;
   pdfUrl: string | null;
   last: boolean;
   onNext: () => void;
@@ -223,6 +285,10 @@ function ResultPanel({
         </span>
       </div>
 
+      {(() => {
+        const note = confidenceNote(confidence, grade);
+        return note && <p className={note.kind}>{note.text}</p>;
+      })()}
       <p>{result.feedback}</p>
       <Points met={shown.met} missed={shown.missed} />
 

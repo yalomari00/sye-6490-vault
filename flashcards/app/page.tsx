@@ -93,6 +93,11 @@ async function Decks() {
                   {drafts ? `Check ${drafts} new cards` : "See cards"}
                 </Link>
               )}
+              {deck.status === "ready" && approved > 0 && (
+                <Link href={`/decks/${deck.id}/topics`} className="btn">
+                  Weak topics
+                </Link>
+              )}
               <DeleteDeckButton deckId={deck.id} title={deck.title} />
             </div>
           </section>

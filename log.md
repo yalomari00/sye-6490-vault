@@ -150,3 +150,8 @@ type: log
 - agent: claude-code
 - what: New look in the style of a calm finance app (warm off-white, black ink, Fraunces serif headings with DM Sans, pill buttons, soft cards; dark mode too). Phone first: full-width buttons, 44 px touch targets, 16 px inputs (no iPhone zoom), safe areas, compact top bar, option cards in Settings, rubric editor that wraps. Fixed study texts that said "Jev" when the user's own AI grades. Checked at 375 px (light and dark) and desktop: no sideways scrolling.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 05:20] log | ai-flashcards | Phase 2: confidence, voice, weak topics
+- agent: claude-code
+- what: Required confidence choice before each answer (saved; sure-but-wrong / unsure-but-right notes), Speak button using the browser Web Speech API (answer_mode voice), weak topics page per deck (share of Good/Easy per topic, weak below 70%, confidence summary) and a practice mode with the most-missed cards from weak topics. Tested locally on phone size: topics page (60% topic marked weak), practice queue, picker gating, server validation. Not tested: speech with a real microphone, and graded results with confidence (no AI key).
+- pages: [[ai-flashcards]]

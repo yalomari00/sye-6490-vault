@@ -87,7 +87,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
 - [ ] Make a deck on the live site and check that card writing finishes within the 300-second limit.
 - [ ] Add the git commit email to the Vercel account (or invite deployers to the team) so `vercel deploy --prod` works without the git-free copy.
-- [ ] Phase 2: confidence rating, voice answers, weak topics.
+- [x] Phase 2: confidence rating, voice answers, weak topics (2026-12-01).
 - [ ] Phase 3: teach it back, boss battle.
 
 ## Key decisions
@@ -109,3 +109,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-12-01 — users can delete a deck (Delete deck button; removes cards, answers and the PDF).
 - 2026-12-01 — per-user API keys; ChatGPT and Gemini added; owner keys removed from Vercel.
 - 2026-12-01 — study settings: number of cards (5-40), level of detail (basic/standard/detailed), new cards and reviews per day for each deck (Anki-style, midnight in the user's time zone). Migration 003.
+- 2026-12-01 — mobile-friendly redesign; Phase 2 done: confidence before each answer, Speak button (Web Speech API), weak topics page and practice mode.

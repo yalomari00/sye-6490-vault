@@ -9,15 +9,20 @@ import type { CardRow } from "@/lib/types";
 
 export const maxDuration = 120;
 
-const Body = z.object({ cardId: z.string().uuid(), answer: z.string().trim().min(1).max(4000) });
+const Body = z.object({
+  cardId: z.string().uuid(),
+  answer: z.string().trim().min(1).max(4000),
+  confidence: z.number().int().min(1).max(4),
+  mode: z.enum(["typed", "voice"]).default("typed"),
+});
 
 export async function POST(request: Request) {
   const { supabase, user } = await getUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Write an answer first." }, { status: 400 });
-  const { cardId, answer } = parsed.data;
+  if (!parsed.success) return NextResponse.json({ error: "Choose how sure you are. Then write an answer." }, { status: 400 });
+  const { cardId, answer, confidence, mode } = parsed.data;
 
   const { data: card } = await supabase
     .from("cards")
@@ -52,6 +57,8 @@ export async function POST(request: Request) {
     .insert({
       card_id: cardId,
       answer_text: answer,
+      answer_mode: mode,
+      confidence_before: confidence,
       grade: result.grade,
       grader: result.grader,
       grader_confidence: result.confidence,

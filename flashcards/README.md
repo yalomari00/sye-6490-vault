@@ -104,3 +104,9 @@ If the answer says something wrong, the grade is at most Hard.
 
 - **Number of cards** (5 to 40) and **level of detail** (Basic, Standard, Detailed) change the prompt for new decks only (`lib/cards.ts`).
 - **New cards per day** and **reviews per day** apply to each deck. A day starts at midnight in the user's time zone (saved from the browser). The study page shows overdue reviews first, then new cards, within what is left of each limit (`lib/queries.ts`, `lib/day.ts`).
+
+## Phase 2: confidence, voice, weak topics
+
+- **Confidence:** before each answer the learner picks "I do not know", "Not sure", "Sure" or "Very sure" (required). It is saved in `reviews.confidence_before`. The result shows a note when the learner was sure but wrong, or not sure but right. It does not change the schedule.
+- **Voice:** the Speak button (`components/SpeakButton.tsx`) uses the browser's Web Speech API (Chrome, Edge, Safari; hidden in browsers without it). Speech becomes text in the answer box; the learner can change it before sending. Answers that used speech are saved with `answer_mode = 'voice'`. In Chrome the browser sends the audio to its own speech service.
+- **Weak topics:** `/decks/[id]/topics` (`lib/topics.ts`) shows the share of Good or Easy answers for each topic; below 70% is weak. It also shows how often the learner was sure but wrong. **Practice weak topics** opens `/study/[id]?practice=weak`: up to 20 cards from weak topics, most missed first, outside the daily limits (answers still update each card's schedule).

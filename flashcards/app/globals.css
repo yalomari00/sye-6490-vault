@@ -265,3 +265,30 @@ summary::marker { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .busy { animation: none; } .btn, .bar i { transition: none; } }
 
 canvas.pdf-page { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+
+/* confidence picker: 4 across on wide screens, 2 x 2 on phones */
+.segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+@media (max-width: 600px) { .segmented { grid-template-columns: 1fr 1fr; } }
+.seg {
+  font: 500 14px/1.2 var(--sans); color: var(--ink);
+  min-height: 44px; padding: 8px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.seg:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); }
+.seg[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.seg:disabled { cursor: default; }
+.seg:disabled:not([aria-pressed="true"]) { opacity: .5; }
+
+/* speak button while it listens */
+.btn.recording { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.btn.recording svg { animation: pulse 1.2s ease-in-out infinite; }
+
+/* weak topics */
+.topics { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.topics li { display: grid; gap: 8px; }
+.topic-name { font-weight: 600; font-size: 15px; }
+.topic-rate { font: 600 15px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.topics li .bar i { background: var(--good); }
+.topics li.weak .bar i { background: var(--bad); }
+.topics li.weak .topic-rate { color: var(--bad); }
