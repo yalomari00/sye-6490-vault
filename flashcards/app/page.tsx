@@ -1,0 +1,72 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/supabase/server";
+import TopBar from "@/components/TopBar";
+import { deckCounts } from "@/lib/queries";
+import type { DeckRow } from "@/lib/types";
+
+export default function HomePage() {
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Loading your decks…</p>}>
+        <Decks />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Decks() {
+  const { supabase, user } = await getUser();
+  if (!user) redirect("/login");
+
+  const [{ data: decks }, counts] = await Promise.all([
+    supabase.from("decks").select("*").order("created_at", { ascending: false }).returns<DeckRow[]>(),
+    deckCounts(supabase),
+  ]);
+
+  return (
+    <>
+      <TopBar email={user.email} />
+      <div className="spread">
+        <h1>Your decks</h1>
+        <Link href="/decks/new" className="btn primary">
+          New deck from a PDF
+        </Link>
+      </div>
+      {!decks?.length && (
+        <p className="panel muted">No decks yet. Upload a chapter PDF and the AI will make the cards.</p>
+      )}
+      {decks?.map((deck) => {
+        const { drafts, approved, due } = counts.get(deck.id) ?? { drafts: 0, approved: 0, due: 0 };
+        return (
+          <section key={deck.id} className="panel stack">
+            <div className="spread">
+              <h2>{deck.title}</h2>
+              <span className="muted small">{deck.page_count} pages</span>
+            </div>
+            {deck.status === "generating" && <p className="note busy">The AI is still making the cards.</p>}
+            {deck.status === "failed" && <p className="error">Making the cards failed: {deck.error}</p>}
+            {deck.status === "ready" && (
+              <>
+                <p className="muted small">
+                  {approved} approved · {drafts} to check · {due} due now
+                </p>
+                <div className="row">
+                  <Link href={`/decks/${deck.id}/cards`} className={`btn ${drafts ? "primary" : ""}`}>
+                    {drafts ? `Check ${drafts} new cards` : "See cards"}
+                  </Link>
+                  {approved > 0 && (
+                    <Link href={`/study/${deck.id}`} className={`btn ${!drafts && due ? "primary" : ""}`}>
+                      {due ? `Study ${due} due cards` : "Nothing due"}
+                    </Link>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
+}

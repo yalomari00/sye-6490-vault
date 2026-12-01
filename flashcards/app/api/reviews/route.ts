@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getUser } from "@/lib/supabase/server";
+import { gradeAnswer } from "@/lib/grader";
+import { nextState, type StoredState } from "@/lib/schedule";
+import type { CardRow } from "@/lib/types";
+
+export const maxDuration = 120;
+
+const Body = z.object({ cardId: z.string().uuid(), answer: z.string().trim().min(1).max(4000) });
+
+export async function POST(request: Request) {
+  const { supabase, user } = await getUser();
+  if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Write an answer first." }, { status: 400 });
+  const { cardId, answer } = parsed.data;
+
+  const { data: card } = await supabase
+    .from("cards")
+    .select("*")
+    .eq("id", cardId)
+    .eq("status", "approved")
+    .single<CardRow>();
+  if (!card) return NextResponse.json({ error: "Card not found." }, { status: 404 });
+
+  const { data: state } = await supabase
+    .from("card_state")
+    .select("fsrs")
+    .eq("card_id", cardId)
+    .maybeSingle<{ fsrs: StoredState }>();
+
+  let result;
+  try {
+    result = await gradeAnswer(card, answer);
+  } catch {
+    return NextResponse.json({ error: "The grader didn't answer. Try again." }, { status: 502 });
+  }
+
+  const now = new Date();
+  const next = nextState(state?.fsrs ?? null, result.grade, now);
+
+  const { data: review, error } = await supabase
+    .from("reviews")
+    .insert({
+      card_id: cardId,
+      answer_text: answer,
+      grade: result.grade,
+      grader: "claude",
+      grader_confidence: result.confidence,
+      met_points: result.met,
+      missed_points: result.missed,
+      feedback: result.feedback,
+      prev_state: state?.fsrs ?? null,
+      created_at: now.toISOString(),
+    })
+    .select("id")
+    .single();
+  if (error || !review) return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
+
+  await supabase.from("card_state").upsert({ card_id: cardId, due: next.due, fsrs: next });
+
+  return NextResponse.json({
+    reviewId: review.id,
+    grade: result.grade,
+    confidence: result.confidence,
+    feedback: result.feedback,
+    met: result.met,
+    missed: result.missed,
+    modelAnswer: card.model_answer,
+    sourcePage: card.source_page,
+    sourceQuote: card.source_quote,
+    nextDue: next.due,
+  });
+}

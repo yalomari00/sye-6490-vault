@@ -1,0 +1,293 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import PdfPage from "@/components/PdfPage";
+import type { GradeName, RubricPoint } from "@/lib/types";
+
+export type StudyCard = { id: string; question: string; topic: string; source_page: number | null };
+
+type Result = {
+  reviewId: string;
+  grade: GradeName;
+  confidence: number;
+  feedback: string;
+  met: RubricPoint[];
+  missed: RubricPoint[];
+  modelAnswer: string;
+  sourcePage: number | null;
+  sourceQuote: string | null;
+  nextDue: string;
+};
+
+type Appeal = {
+  decision: "kept" | "changed";
+  oldGrade: GradeName;
+  newGrade: GradeName;
+  explanation: string;
+  met: RubricPoint[];
+  missed: RubricPoint[];
+  nextDue: string | null;
+};
+
+const LABEL: Record<GradeName, string> = { again: "Again", hard: "Hard", good: "Good", easy: "Easy" };
+
+function whenDue(iso: string) {
+  const mins = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (mins < 60) return `in ${Math.max(1, mins)} minutes`;
+  const hours = Math.round(mins / 60);
+  if (hours < 36) return `in ${hours} hours`;
+  return `in ${Math.round(hours / 24)} days`;
+}
+
+async function postJson<T>(url: string, body: object): Promise<T> {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Something went wrong. Try again.");
+  return json as T;
+}
+
+export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pdfUrl: string | null }) {
+  const [i, setI] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [grades, setGrades] = useState<GradeName[]>([]);
+
+  const card = cards[i];
+
+  if (!card) {
+    const count = (g: GradeName) => grades.filter((x) => x === g).length;
+    return (
+      <section className="panel stack">
+        <h2>Session done</h2>
+        <p>
+          You answered {grades.length} cards: {count("easy")} easy, {count("good")} good, {count("hard")} hard,{" "}
+          {count("again")} again.
+        </p>
+        <p className="muted small">Each card comes back when it is due. Cards graded &quot;Again&quot; come back soonest.</p>
+        <div className="row">
+          <Link className="btn primary" href="/">
+            Back to your decks
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  async function check() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await postJson<Result>("/api/reviews", { cardId: card.id, answer });
+      setResult(r);
+      setGrades((g) => [...g, r.grade]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function next() {
+    setI(i + 1);
+    setAnswer("");
+    setResult(null);
+    setError(null);
+  }
+
+  return (
+    <div className="stack">
+      <div className="stack" style={{ gap: 6 }}>
+        <div className="spread small muted">
+          <span>
+            Card {i + 1} of {cards.length}
+          </span>
+          <span className="tag">{card.topic}</span>
+        </div>
+        <div className="bar">
+          <i style={{ width: `${(100 * i) / cards.length}%` }} />
+        </div>
+      </div>
+
+      <section className="panel stack">
+        <h2>{card.question}</h2>
+        <label>
+          Your answer
+          <textarea
+            value={answer}
+            disabled={busy || !!result}
+            placeholder="Answer in your own words, in 1–4 sentences."
+            onChange={(e) => setAnswer(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && answer.trim() && !busy && !result) check();
+            }}
+          />
+        </label>
+        {error && <p className="error">{error}</p>}
+        {!result && (
+          <div className="row">
+            <button className="btn primary" disabled={!answer.trim() || busy} onClick={check}>
+              {busy ? "Grading…" : "Check my answer"}
+            </button>
+            <span className="muted small">Ctrl/⌘ + Enter</span>
+          </div>
+        )}
+      </section>
+
+      {result && (
+        <ResultPanel
+          key={result.reviewId}
+          result={result}
+          pdfUrl={pdfUrl}
+          last={i === cards.length - 1}
+          onNext={next}
+          onAppealed={(g) => setGrades((gs) => [...gs.slice(0, -1), g])}
+        />
+      )}
+    </div>
+  );
+}
+
+function Points({ met, missed }: { met: RubricPoint[]; missed: RubricPoint[] }) {
+  return (
+    <ul className="points small">
+      {met.map((p) => (
+        <li key={p.id} className="met">
+          <span className="mark" aria-label="You said this">✓</span>
+          {p.text}
+        </li>
+      ))}
+      {missed.map((p) => (
+        <li key={p.id} className="missed">
+          <span className="mark" aria-label="You missed this">✗</span>
+          {p.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ResultPanel({
+  result,
+  pdfUrl,
+  last,
+  onNext,
+  onAppealed,
+}: {
+  result: Result;
+  pdfUrl: string | null;
+  last: boolean;
+  onNext: () => void;
+  onAppealed: (g: GradeName) => void;
+}) {
+  const [showPage, setShowPage] = useState(false);
+  const [appealOpen, setAppealOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [appeal, setAppeal] = useState<Appeal | null>(null);
+
+  async function sendAppeal() {
+    setBusy(true);
+    setError(null);
+    try {
+      const a = await postJson<Appeal>(`/api/reviews/${result.reviewId}/appeal`, { reason });
+      setAppeal(a);
+      onAppealed(a.newGrade);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shown = appeal ?? result;
+  const grade = appeal ? appeal.newGrade : result.grade;
+  const nextDue = appeal?.nextDue ?? result.nextDue;
+
+  return (
+    <section className="panel stack" aria-live="polite">
+      <div className="spread">
+        <span className="row">
+          <span className={`grade ${grade}`}>{LABEL[grade]}</span>
+          <span className="muted small">AI confidence {Math.round(result.confidence * 100)}%</span>
+        </span>
+        <span className="muted small">Comes back {whenDue(nextDue)}</span>
+      </div>
+
+      <p>{result.feedback}</p>
+      <Points met={shown.met} missed={shown.missed} />
+
+      <details>
+        <summary className="small">Model answer</summary>
+        <p className="small" style={{ marginTop: 8 }}>
+          {result.modelAnswer}
+        </p>
+      </details>
+
+      {(result.sourceQuote || result.sourcePage) && (
+        <div className="stack" style={{ gap: 8 }}>
+          {result.sourceQuote && <p className="quote small">“{result.sourceQuote}”</p>}
+          {result.sourcePage && pdfUrl && (
+            <div>
+              <button className="btn" onClick={() => setShowPage(!showPage)}>
+                {showPage ? "Hide" : "Show"} page {result.sourcePage} of the chapter
+              </button>
+            </div>
+          )}
+          {showPage && result.sourcePage && pdfUrl && <PdfPage url={pdfUrl} page={result.sourcePage} />}
+        </div>
+      )}
+
+      {appeal && (
+        <div className={appeal.decision === "changed" ? "note" : "panel"} style={{ boxShadow: "none" }}>
+          <p>
+            <b>
+              {appeal.decision === "changed"
+                ? `Grade changed from ${LABEL[appeal.oldGrade]} to ${LABEL[appeal.newGrade]}.`
+                : `Grade stays ${LABEL[appeal.newGrade]}.`}
+            </b>{" "}
+            {appeal.explanation}
+          </p>
+        </div>
+      )}
+
+      {!appeal && !appealOpen && (
+        <div>
+          <button className="btn link" onClick={() => setAppealOpen(true)}>
+            I think this grade is wrong
+          </button>
+        </div>
+      )}
+      {!appeal && appealOpen && (
+        <div className="stack">
+          <label>
+            Why is the grade wrong?
+            <textarea
+              value={reason}
+              placeholder="For example: my answer says X, which is the same as point 2."
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+          {error && <p className="error">{error}</p>}
+          <div className="row">
+            <button className="btn" disabled={reason.trim().length < 5 || busy} onClick={sendAppeal}>
+              {busy ? "Checking again…" : "Send appeal"}
+            </button>
+            <button className="btn link" disabled={busy} onClick={() => setAppealOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="row">
+        <button className="btn primary" disabled={busy} onClick={onNext}>
+          {last ? "Finish" : "Next card"}
+        </button>
+      </div>
+    </section>
+  );
+}

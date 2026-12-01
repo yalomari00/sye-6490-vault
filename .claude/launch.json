@@ -6,6 +6,12 @@
       "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
       "runtimeArgs": ["study/server.mjs"],
       "port": 4690
+    },
+    {
+      "name": "flashcards",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH && cd flashcards && npm run dev -- --port 4700"],
+      "port": 4700
     }
   ]
 }

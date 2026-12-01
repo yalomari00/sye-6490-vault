@@ -3,7 +3,7 @@ type: project
 status: active
 created: 2026-11-30
 updated: 2026-11-30
-tags: [project, study, flashcards, spaced-repetition, idea]
+tags: [project, study, flashcards, spaced-repetition, nextjs, supabase]
 aliases: [AI flashcard website, AI-graded flashcards]
 sources: [study/, study/web/index.html, study/lib.mjs, .claude/skills/study-buddy/SKILL.md]
 ---
@@ -62,27 +62,40 @@ claude.ai page.
 must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 
 ## Location
-- Repo: `yalomari00/sye-6490-vault` (private). Nothing built for this idea yet; the starting point is `study/`.
-- Current study buddy page: https://claude.ai/artifact/4zFG1oMZJ25ixWZca6EqV7
+- Code: `flashcards/` in `yalomari00/sye-6490-vault` (private), branch `flashcards-phase1`. Setup guide: `flashcards/README.md`.
+- Run: `npm install` then `npm run dev` in `flashcards/` (needs `.env.local`, see `.env.example`). Preview entry `flashcards` in `.claude/launch.json` (port 4700).
+- Deploy: Vercel, Root Directory `flashcards` (not deployed yet).
 
 ## Stack
-- Today: the study buddy runs as a claude.ai page on each viewer's own Claude plan, with no server and no API keys.
-- The idea needs Jev and possibly Gemini, so it likely needs its own server holding API keys (keys go in `.env`, never in the vault, per R6).
+- Next.js 16.4.6 (App Router, Cache Components, `proxy.ts` instead of middleware), React 19.3, TypeScript.
+- Supabase: email + password login, Postgres with row-level security, private `pdfs` storage bucket. Schema: `flashcards/supabase/migrations/001_init.sql`.
+- Claude API (`@anthropic-ai/sdk` 1.15.0), model `claude-opus-5-5`, structured output (zod), server-side refusal fallbacks. PDFs go through the Files API (chapter PDFs are 8–31 MB, too big to send inline).
+- ts-fsrs 6.0.1 for spaced repetition; pdf.js 6.5 shows the chapter page.
+- Secrets: `ANTHROPIC_API_KEY` and the Supabase keys live in `flashcards/.env.local` (git-ignored) and in Vercel settings. Never in the vault (R6).
+- Decision: [[2026-11-30-flashcards-stack]].
 
 ## Status
-- Idea written down and compared with the repo (2026-11-30). No code written for it yet.
+- 2026-11-30: **Phase 1 code written** on branch `flashcards-phase1`: upload PDF → Claude writes 12–25 cards with rubric, page and quote → check page (approve / change / delete / approve all) → study (type answer → grade → feedback, met/missed points, model answer, quote, chapter page) → appeal → FSRS schedule.
+- Checked: type-check, lint and production build pass; scheduler tested (Again ≈ minutes, Easy ≈ 8 days); login redirect and 401 on the API checked in the browser.
+- **Not tested end to end yet**: needs a Supabase project and an Anthropic API key.
+- **Jev not connected**: Claude grades every answer (`grader: "claude"` is saved on each review) until we have Jev's API docs.
 
 ## Next steps
-- [ ] Ask TypeSafe AI for Jev early access now (biggest risk). Until then, Claude can grade against the rubric so step 1 isn't blocked.
-- [ ] Decide the platform: keep building on the claude.ai page, or a standalone site with its own server.
-- [ ] Design the card format: question, rubric, source passage, topic, schedule fields.
-- [ ] Pick the spaced-repetition scheduler (how Again/Hard/Good/Easy change the next due date).
+- [ ] Make the Supabase project, run the migration, put the keys in `flashcards/.env.local`, then test the full path with `raw/docs/C5.pdf` (and C14, the largest at 31 MB).
+- [ ] Get the Jev API docs and key; add a Jev grader in `flashcards/lib/grader.ts` with Claude as the fallback.
+- [ ] Deploy to Vercel; check that the 300-second limit is enough for card writing.
+- [ ] Phase 2: confidence rating, voice answers, weak topics.
+- [ ] Phase 3: teach it back, boss battle.
 
 ## Key decisions
-_none yet_
+- [[2026-11-30-flashcards-stack]] — own website: Next.js + Supabase + Vercel, Claude for cards, Jev for grading, ts-fsrs
 
 ## Lessons / gotchas
-- Jev hasn't been checked by an agent; nothing in the repo uses it yet.
+- Jev's API is unknown to agents; nothing calls it yet.
+- The grade is computed from the rubric points the grader marks as met (weighted share; a wrong statement caps it at Hard), not from the model's overall impression. Rules in `flashcards/README.md`.
+- An appeal can change only the latest review of a card, because the schedule is rebuilt from the state before that review.
+- Next.js 16: read `flashcards/node_modules/next/dist/docs/` before coding; middleware is now `proxy.ts`; pages that read cookies must render inside `<Suspense>`; the React lint rule rejects `Date.now()` in components (it lives in `lib/queries.ts`).
 
 ## History
 - 2026-11-30 — created from the group's idea and a gap analysis against the [[study-buddy]].
+- 2026-11-30 — group chose its own website, Claude-only cards, Jev grading, deadline ASAP; Phase 1 written.

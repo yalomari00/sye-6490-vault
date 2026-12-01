@@ -9,10 +9,10 @@ updated: 2026-11-30
 
 ## Projects
 - [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for notes on all 23 chapters, with OCR text of the Spring 2026 prints C1–C23 (active)
-- [[ai-flashcards]] — group idea: AI-graded flashcards with spaced repetition (PDF upload, rubrics, Jev grading); gap analysis vs the study buddy (active)
+- [[ai-flashcards]] — AI-graded flashcards with spaced repetition; Phase 1 code in `flashcards/` (Next.js + Supabase), not yet tested end to end (active)
 
 ## Decisions
-_none yet_
+- [[2026-11-30-flashcards-stack]] — flashcards: own website, Next.js + Supabase + Vercel, Claude cards, Jev grading (active)
 
 ## Concepts
 ### Ch 1 — What is systems engineering

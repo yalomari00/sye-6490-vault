@@ -105,3 +105,8 @@ type: log
 - agent: claude-code
 - what: Replaced the owner's Windows path (C:\Users\yalom\Documents\AgentVault3) in AGENTS.md with "the root folder of this repository", so classmates' cloud agents (Claude Code on the web, Codex, Jules) don't look for a folder that doesn't exist. Also renamed the folder diagram root to sye-6490-vault/ and changed the git history hint to `git log`.
 - pages: [[sye-6490]], [[AGENTS]]
+
+## [2026-11-30 23:30] log | ai-flashcards | Phase 1 code: upload, cards, study, grading, appeals
+- agent: claude-code
+- what: Built flashcards/ (Next.js 16 + Supabase + Claude API + ts-fsrs) on branch flashcards-phase1: PDF upload via Files API, card writing with rubric/page/quote, card check page, study with rubric-based grading, feedback with chapter page, appeals, FSRS schedule. Type-check, lint and build pass; scheduler tested; not yet tested end to end (needs Supabase project and Anthropic key). Jev not connected yet: Claude grades. Installed Node 26.13.1 with Homebrew on the Mac.
+- pages: [[ai-flashcards]], [[2026-11-30-flashcards-stack]], [[study-buddy]]
