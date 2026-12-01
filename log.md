@@ -130,3 +130,8 @@ type: log
 - agent: claude-code
 - what: Added flashcards/lib/ste.ts (STE rules + sentence-length check) and put the rules in every Claude prompt; long sentences in new cards get a text-only shorten pass. Rewrote 62 screen and error messages in STE. Tested with C16.pdf: 25 cards, 222 sentences, all 25 words or fewer (average 13), no contractions; Jev-graded feedback also in STE.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 01:50] log | ai-flashcards | Delete a deck
+- agent: claude-code
+- what: Added DELETE /api/decks/[id] (deletes the deck; cards, schedules, answers and appeals go by ON DELETE CASCADE; the PDF is removed from storage) and a "Delete deck" button with an STE confirm question on every deck. Tested locally: Cancel keeps the deck; two failed decks and one full deck deleted; their pages show 404; no storage errors.
+- pages: [[ai-flashcards]]

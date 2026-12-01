@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import TopBar from "@/components/TopBar";
+import DeleteDeckButton from "@/components/DeleteDeckButton";
 import { deckCounts } from "@/lib/queries";
 import type { DeckRow } from "@/lib/types";
 
@@ -48,22 +49,23 @@ async function Decks() {
             {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Please wait.</p>}
             {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
             {deck.status === "ready" && (
-              <>
-                <p className="muted small">
-                  {approved} approved · {drafts} to check · {due} due now
-                </p>
-                <div className="row">
-                  <Link href={`/decks/${deck.id}/cards`} className={`btn ${drafts ? "primary" : ""}`}>
-                    {drafts ? `Check ${drafts} new cards` : "See cards"}
-                  </Link>
-                  {approved > 0 && (
-                    <Link href={`/study/${deck.id}`} className={`btn ${!drafts && due ? "primary" : ""}`}>
-                      {due ? `Study ${due} due cards` : "No cards are due"}
-                    </Link>
-                  )}
-                </div>
-              </>
+              <p className="muted small">
+                {approved} approved · {drafts} to check · {due} due now
+              </p>
             )}
+            <div className="row">
+              {deck.status === "ready" && (
+                <Link href={`/decks/${deck.id}/cards`} className={`btn ${drafts ? "primary" : ""}`}>
+                  {drafts ? `Check ${drafts} new cards` : "See cards"}
+                </Link>
+              )}
+              {deck.status === "ready" && approved > 0 && (
+                <Link href={`/study/${deck.id}`} className={`btn ${!drafts && due ? "primary" : ""}`}>
+                  {due ? `Study ${due} due cards` : "No cards are due"}
+                </Link>
+              )}
+              <DeleteDeckButton deckId={deck.id} title={deck.title} />
+            </div>
           </section>
         );
       })}

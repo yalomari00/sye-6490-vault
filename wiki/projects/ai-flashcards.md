@@ -85,7 +85,6 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 
 ## Next steps
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
-- [ ] Let users delete a deck (a failed deck can't be removed today).
 - [ ] Make a deck on the live site and check that card writing finishes within the 300-second limit.
 - [ ] Add the git commit email to the Vercel account (or invite deployers to the team) so `vercel deploy --prod` works without the git-free copy.
 - [ ] Phase 2: confidence rating, voice answers, weak topics.
@@ -106,3 +105,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-11-30 — created from the group's idea and a gap analysis against the [[study-buddy]].
 - 2026-11-30 — group chose its own website, Claude-only cards, Jev grading, deadline ASAP; Phase 1 written.
 - 2026-12-01 — Jev connected; the user chose Jev-only grading (no Claude fallback).
+- 2026-12-01 — users can delete a deck (Delete deck button; removes cards, answers and the PDF).
