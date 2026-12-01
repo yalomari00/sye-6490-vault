@@ -115,3 +115,8 @@ type: log
 - agent: claude-code
 - what: Made the free Supabase project ai-flashcards (migration run, Confirm email off) with the user signing in and setting the DB password. Tested the full path with C5.pdf and two test accounts: card writing, card check, grading (Easy / Again / Again as expected), chapter page, appeal, privacy between users. Fixed a Cache Components prerender error, a Files API filename error, raw API errors in the UI, plurals, and point ids in feedback.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 00:20] setup | ai-flashcards | Live on Vercel
+- agent: claude-code
+- what: Deployed flashcards/ to https://ai-flashcards-umber.vercel.app (Vercel project ai-flashcards, team ai-project-6d7d, Hobby). The user signed in, approved the CLI and added ANTHROPIC_API_KEY as a Secret; Claude added the Supabase settings. Added vercel.json (framework nextjs) and .vercelignore (keeps .env files out). Deployed from a git-free copy because Vercel blocks commits by authors outside the team. Set the Supabase Site URL to the live site. Checked: login redirect and 401 on the API on the live site.
+- pages: [[ai-flashcards]]

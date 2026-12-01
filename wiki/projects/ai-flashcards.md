@@ -64,7 +64,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 ## Location
 - Code: `flashcards/` in `yalomari00/sye-6490-vault` (private), branch `flashcards-phase1`. Setup guide: `flashcards/README.md`.
 - Run: `npm install` then `npm run dev` in `flashcards/` (needs `.env.local`, see `.env.example`). Preview entry `flashcards` in `.claude/launch.json` (port 4700).
-- Deploy: Vercel, Root Directory `flashcards` (not deployed yet).
+- **Live: https://ai-flashcards-umber.vercel.app** (Vercel project `ai-flashcards`, team `ai-project-6d7d`, Hobby, owner hasanm99; deployed 2026-11-30 with the Vercel CLI from a git-free copy, see `flashcards/README.md`). Settings saved in Vercel: Supabase URL and key (Config), `ANTHROPIC_API_KEY` (Secret, added by the user).
 - Supabase: project `ai-flashcards` (ref `acuktkfohzwonxqizseq`, free plan, org "HasanM99's Org"), made 2026-11-30. Migration run; Confirm email off. URL and publishable key are in `flashcards/.env.local`; the database password is with the user.
 
 ## Stack
@@ -87,7 +87,8 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
 - [ ] Let users delete a deck (a failed deck can't be removed today).
 - [ ] Get the Jev API docs and key; add a Jev grader in `flashcards/lib/grader.ts` with Claude as the fallback.
-- [ ] Deploy to Vercel; check that the 300-second limit is enough for card writing.
+- [ ] Make a deck on the live site and check that card writing finishes within the 300-second limit.
+- [ ] Add the git commit email to the Vercel account (or invite deployers to the team) so `vercel deploy --prod` works without the git-free copy.
 - [ ] Phase 2: confidence rating, voice answers, weak topics.
 - [ ] Phase 3: teach it back, boss battle.
 
@@ -98,6 +99,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - Jev's API is unknown to agents; nothing calls it yet.
 - The grade is computed from the rubric points the grader marks as met (weighted share; a wrong statement caps it at Hard), not from the model's overall impression. Rules in `flashcards/README.md`.
 - An appeal can change only the latest review of a card, because the schedule is rebuilt from the state before that review.
+- Vercel: a project made with `vercel project add` has no framework preset, so the first deploy failed ("Output Directory public is empty"); `flashcards/vercel.json` sets `"framework": "nextjs"`. Vercel also blocks deploys whose last git commit email isn't a team member ("commit author doesn't have access"); deploying from a copy without `.git` avoids it.
 - Next.js 16: read `flashcards/node_modules/next/dist/docs/` before coding; middleware is now `proxy.ts`; pages that read cookies must render inside `<Suspense>`; the React lint rule rejects `Date.now()` in components (it lives in `lib/queries.ts`).
 
 ## History

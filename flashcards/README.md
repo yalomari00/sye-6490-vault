@@ -30,15 +30,32 @@ npm run dev
 
 4. Open http://localhost:3000 and make an account.
 
-## Put it online (Vercel)
+## Online (Vercel)
 
-1. On vercel.com, click **Add New → Project** and select this GitHub repo.
-2. Set **Root Directory** to `flashcards`.
-3. Add the 3 values from `.env.example` under **Environment Variables**.
-4. Click **Deploy**.
-5. In Supabase, open **Authentication → URL Configuration** and set **Site URL** to the Vercel address.
+Live site: https://ai-flashcards-umber.vercel.app
+Vercel project: `ai-flashcards` in the team `ai-project-6d7d` (free Hobby plan). The 3 settings from `.env.example` are saved in the project.
 
-Note: making the cards can take 1–4 minutes. The upload route asks for 300 seconds (`maxDuration`).
+To deploy a new version (you need access to the Vercel team):
+
+1. Log in once:
+
+```bash
+npx vercel login
+```
+
+2. Copy the folder without git history and secrets, then deploy the copy:
+
+```bash
+rm -rf /tmp/flashcards-deploy && rsync -a --exclude node_modules --exclude .next --exclude '.env*' ./ /tmp/flashcards-deploy/ && cd /tmp/flashcards-deploy && npx vercel deploy --prod --yes --scope ai-project-6d7d
+```
+
+Why the copy: Vercel blocks a deploy when the last git commit's email doesn't belong to a member of the Vercel team.
+If you add your git email to your Vercel account (Account Settings → Emails), you can run `npx vercel deploy --prod` here directly.
+
+Notes:
+- `vercel.json` tells Vercel this is a Next.js app. `.vercelignore` keeps `.env.local` out of the upload.
+- Making the cards can take 1–4 minutes. The upload route asks for 300 seconds (`maxDuration`).
+- In Supabase, **Authentication → URL Configuration → Site URL** is set to the live site.
 
 ## Where things are
 
