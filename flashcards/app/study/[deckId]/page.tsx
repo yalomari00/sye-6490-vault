@@ -12,7 +12,7 @@ const SESSION_SIZE = 20;
 export default function StudyPage(props: PageProps<"/study/[deckId]">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Getting your cards…</p>}>
+      <Suspense fallback={<p className="muted">The app gets your cards. Please wait.</p>}>
         <Study params={props.params} />
       </Suspense>
     </main>
@@ -43,7 +43,7 @@ async function Study({ params }: { params: Promise<{ deckId: string }> }) {
         <StudySession cards={due} pdfUrl={signed?.signedUrl ?? null} />
       ) : (
         <p className="panel">
-          Nothing is due in this deck right now. Come back later, or{" "}
+          No cards in this deck are due now. Come back later. You can also{" "}
           <Link href={`/decks/${deck.id}/cards`}>check and approve more cards</Link>.
         </p>
       )}

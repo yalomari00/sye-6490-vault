@@ -13,7 +13,7 @@ async function patchCard(id: string, body: object): Promise<CardRow> {
     body: JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Couldn't save the card.");
+  if (!res.ok) throw new Error(json.error || "The app could not save the card.");
   return json.card;
 }
 
@@ -31,7 +31,7 @@ export default function CardsEditor({ deckId, initialCards }: { deckId: string; 
     setError(null);
     const res = await fetch(`/api/decks/${deckId}/approve`, { method: "POST" });
     setBusy(false);
-    if (!res.ok) return setError("Couldn't approve the cards. Try again.");
+    if (!res.ok) return setError("The app could not approve the cards. Try again.");
     setCards((cs) => cs.map((c) => (c.status === "draft" ? { ...c, status: "approved" } : c)));
   }
 
@@ -49,7 +49,7 @@ export default function CardsEditor({ deckId, initialCards }: { deckId: string; 
           )}
           {approved > 0 && (
             <Link className="btn primary" href={`/study/${deckId}`}>
-              Start studying
+              Study now
             </Link>
           )}
         </div>
@@ -91,7 +91,7 @@ function CardItem({
       (after ?? onSaved)(saved);
       setDraft(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save the card.");
+      setError(e instanceof Error ? e.message : "The app could not save the card.");
     } finally {
       setBusy(false);
     }
@@ -179,7 +179,7 @@ function CardItem({
           {card.source_page && <span className="muted small">page {card.source_page}</span>}
         </span>
         <span className={`small ${card.status === "approved" ? "" : "muted"}`}>
-          {card.status === "approved" ? "✓ Approved" : "Not checked yet"}
+          {card.status === "approved" ? "✓ Approved" : "Not approved"}
         </span>
       </div>
       <h3>

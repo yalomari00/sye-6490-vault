@@ -35,6 +35,6 @@ export default function PdfPage({ url, page }: { url: string; page: number }) {
     };
   }, [url, page]);
 
-  if (error) return <p className="error">Couldn&apos;t show page {page} of the PDF.</p>;
+  if (error) return <p className="error">The app could not show page {page} of the PDF.</p>;
   return <canvas ref={canvas} className="pdf-page" aria-label={`Page ${page} of the chapter`} />;
 }

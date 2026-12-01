@@ -9,7 +9,7 @@ import type { DeckRow } from "@/lib/types";
 export default function HomePage() {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Loading your decks…</p>}>
+      <Suspense fallback={<p className="muted">The app gets your decks. Please wait.</p>}>
         <Decks />
       </Suspense>
     </main>
@@ -35,7 +35,7 @@ async function Decks() {
         </Link>
       </div>
       {!decks?.length && (
-        <p className="panel muted">No decks yet. Upload a chapter PDF and the AI will make the cards.</p>
+        <p className="panel muted">You have no decks. Upload a chapter PDF. The AI will make the cards.</p>
       )}
       {decks?.map((deck) => {
         const { drafts, approved, due } = counts.get(deck.id) ?? { drafts: 0, approved: 0, due: 0 };
@@ -45,8 +45,8 @@ async function Decks() {
               <h2>{deck.title}</h2>
               <span className="muted small">{deck.page_count} pages</span>
             </div>
-            {deck.status === "generating" && <p className="note busy">The AI is still making the cards.</p>}
-            {deck.status === "failed" && <p className="error">Making the cards failed: {deck.error}</p>}
+            {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Please wait.</p>}
+            {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
             {deck.status === "ready" && (
               <>
                 <p className="muted small">
@@ -58,7 +58,7 @@ async function Decks() {
                   </Link>
                   {approved > 0 && (
                     <Link href={`/study/${deck.id}`} className={`btn ${!drafts && due ? "primary" : ""}`}>
-                      {due ? `Study ${due} due cards` : "Nothing due"}
+                      {due ? `Study ${due} due cards` : "No cards are due"}
                     </Link>
                   )}
                 </div>

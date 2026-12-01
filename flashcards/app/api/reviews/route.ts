@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     .eq("id", cardId)
     .eq("status", "approved")
     .single<CardRow>();
-  if (!card) return NextResponse.json({ error: "Card not found." }, { status: 404 });
+  if (!card) return NextResponse.json({ error: "The app cannot find the card." }, { status: 404 });
 
   const { data: state } = await supabase
     .from("card_state")
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     result = await gradeAnswer(card, answer);
   } catch (e) {
     console.error("grading failed", e);
-    const message = e instanceof GradingError ? e.message : "Grading failed. Try again.";
+    const message = e instanceof GradingError ? e.message : "Jev could not grade the answer. Try again.";
     return NextResponse.json({ error: message }, { status: 502 });
   }
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     })
     .select("id")
     .single();
-  if (error || !review) return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
+  if (error || !review) return NextResponse.json({ error: "The app could not save your answer." }, { status: 500 });
 
   await supabase.from("card_state").upsert({ card_id: cardId, due: next.due, fsrs: next });
 

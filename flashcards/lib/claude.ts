@@ -28,9 +28,9 @@ export async function askJson<S extends z.ZodType>(opts: {
     output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
   });
   const message = await stream.finalMessage();
-  if (message.stop_reason === "refusal") throw new ClaudeError("Claude declined this request.");
-  if (message.stop_reason === "max_tokens") throw new ClaudeError("Claude's answer was too long and was cut off.");
-  if (message.parsed_output == null) throw new ClaudeError("Claude's answer was not in the expected format.");
+  if (message.stop_reason === "refusal") throw new ClaudeError("Claude refused this request.");
+  if (message.stop_reason === "max_tokens") throw new ClaudeError("The answer from Claude was too long. It is not complete.");
+  if (message.parsed_output == null) throw new ClaudeError("The answer from Claude did not have the correct format.");
   return message.parsed_output as z.infer<S>;
 }
 

@@ -26,6 +26,6 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/cards/[id]
   const update = rubric ? { ...rest, rubric: rubric.map((p, i) => ({ id: `p${i + 1}`, ...p })) } : rest;
 
   const { data, error } = await supabase.from("cards").update(update).eq("id", id).select().single();
-  if (error || !data) return NextResponse.json({ error: "Couldn't save the card." }, { status: 500 });
+  if (error || !data) return NextResponse.json({ error: "The app could not save the card." }, { status: 500 });
   return NextResponse.json({ card: data });
 }

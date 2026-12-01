@@ -26,10 +26,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Write why you think the grade is wrong." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Write why the grade is wrong." }, { status: 400 });
 
   const { data: review } = await supabase.from("reviews").select("*").eq("id", id).single<ReviewRow>();
-  if (!review) return NextResponse.json({ error: "Answer not found." }, { status: 404 });
+  if (!review) return NextResponse.json({ error: "The app cannot find the answer." }, { status: 404 });
   if (review.appealed) return NextResponse.json({ error: "You already appealed this grade." }, { status: 409 });
 
   // The schedule is rebuilt from the state before this review, so only the latest review of a card can change.
@@ -41,18 +41,18 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
     .limit(1)
     .single();
   if (latest?.id !== review.id) {
-    return NextResponse.json({ error: "You answered this card again after this grade, so it can't be appealed now." }, { status: 409 });
+    return NextResponse.json({ error: "You answered this card again after this grade. You cannot appeal it now." }, { status: 409 });
   }
 
   const { data: card } = await supabase.from("cards").select("*").eq("id", review.card_id).single<CardRow>();
-  if (!card) return NextResponse.json({ error: "Card not found." }, { status: 404 });
+  if (!card) return NextResponse.json({ error: "The app cannot find the card." }, { status: 404 });
 
   let result;
   try {
     result = await reviewAppeal(card, review.answer_text, parsed.data.reason);
   } catch (e) {
     console.error("appeal grading failed", e);
-    const message = e instanceof GradingError ? e.message : "Grading failed. Try again.";
+    const message = e instanceof GradingError ? e.message : "Jev could not grade the answer. Try again.";
     return NextResponse.json({ error: message }, { status: 502 });
   }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { askJson, pdfBlock } from "./claude";
+import { longSentences, MAX_STE_WORDS, STE_RULES } from "./ste";
 import type { RubricPoint } from "./types";
 
 // No length or range limits in the schema: structured output ignores most of them,
@@ -38,7 +39,10 @@ Rules:
 - model_answer: a full answer in 1-4 sentences that meets every rubric point.
 - topic: a short label (2-5 words) for the part of the chapter the card comes from. Cards from the same part share the same label. Use 3-10 topics in total.
 - source_page: the PDF page number (the first page is 1) where the answer is taught.
-- source_quote: a short exact quote (at most 30 words) from that page that supports the answer.`;
+- source_quote: a short exact quote (at most 30 words) from that page that supports the answer.
+
+${STE_RULES}
+These rules apply to question, rubric, model_answer and topic. They do not apply to source_quote: copy it exactly from the page.`;
 
 function normalize(raw: z.infer<typeof GeneratedCard>[]): NewCard[] {
   return raw.map((c) => ({
@@ -75,6 +79,44 @@ export function validateCards(cards: NewCard[], pageCount: number): string[] {
   return errors;
 }
 
+type TextRef = { id: string; text: string; set: (t: string) => void };
+
+// Every learner-facing text in the cards whose sentences break the STE length limit.
+function longTexts(cards: NewCard[]): TextRef[] {
+  const refs: TextRef[] = [];
+  cards.forEach((c, i) => {
+    const add = (id: string, text: string, set: (t: string) => void) => {
+      if (longSentences(text).length) refs.push({ id, text, set });
+    };
+    add(`c${i}.question`, c.question, (t) => (c.question = t));
+    add(`c${i}.model_answer`, c.model_answer, (t) => (c.model_answer = t));
+    c.rubric.forEach((p) => add(`c${i}.${p.id}`, p.text, (t) => (p.text = t)));
+  });
+  return refs;
+}
+
+// A small text-only pass (no PDF) that splits over-long sentences; cards are kept even if some stay long.
+async function shortenLongSentences(cards: NewCard[]) {
+  const refs = longTexts(cards);
+  if (!refs.length) return;
+  try {
+    const { items } = await askJson({
+      system: `You edit flashcard text to follow ASD-STE100. Rewrite each item so that no sentence has more than ${MAX_STE_WORDS} words: split long sentences into shorter ones. Keep every fact, every technical name and the meaning. Return every item with the same id.\n\n${STE_RULES}`,
+      content: [{ type: "text", text: JSON.stringify({ items: refs.map(({ id, text }) => ({ id, text })) }) }],
+      schema: z.object({ items: z.array(z.object({ id: z.string(), text: z.string() })) }),
+      effort: "low",
+      maxTokens: 16000,
+    });
+    const byId = new Map(items.map((x) => [x.id, x.text.trim()]));
+    for (const ref of refs) {
+      const t = byId.get(ref.id);
+      if (t && longSentences(t).length < longSentences(ref.text).length) ref.set(t);
+    }
+  } catch (e) {
+    console.error("shortening sentences failed; keeping the cards as written", e);
+  }
+}
+
 export async function generateCards(fileId: string, title: string, pageCount: number): Promise<NewCard[]> {
   const doc = pdfBlock(fileId, title);
   const first = await askJson({
@@ -86,7 +128,10 @@ export async function generateCards(fileId: string, title: string, pageCount: nu
   });
   let cards = normalize(first.cards);
   let errors = validateCards(cards, pageCount);
-  if (!errors.length) return cards;
+  if (!errors.length) {
+    await shortenLongSentences(cards);
+    return cards;
+  }
 
   const fixed = await askJson({
     system: SYSTEM,
@@ -103,6 +148,7 @@ export async function generateCards(fileId: string, title: string, pageCount: nu
   });
   cards = normalize(fixed.cards);
   errors = validateCards(cards, pageCount);
-  if (errors.length) throw new Error(`The cards didn't pass the check twice: ${errors.slice(0, 3).join("; ")}`);
+  if (errors.length) throw new Error(`The cards did not pass the check two times: ${errors.slice(0, 3).join("; ")}`);
+  await shortenLongSentences(cards);
   return cards;
 }

@@ -95,6 +95,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [[2026-11-30-flashcards-stack]] — own website: Next.js + Supabase + Vercel, Claude for cards, Jev for grading, ts-fsrs
 
 ## Lessons / gotchas
+- **ASD-STE100 everywhere (user requirement, 2026-12-01):** every Claude prompt includes `STE_RULES` from `flashcards/lib/ste.ts` (cards, fix pass, feedback, appeal replies); `source_quote` is exempt (exact quote). Sentences over 25 words in a card go to a small text-only "shorten" pass; the deck is kept even if a few stay long (an early version failed a whole deck on one long sentence). The app's own screen text is also written in STE (no contractions, no -ing forms, active voice). Any new text or prompt must follow the same rules.
 - Jev API: official reference at https://docs.typesafe.ai/api (OpenAPI 0.2.0). Question types are `noul` (yes/no probability), `choice`, `score`, `box`; third-party pages (Vercel AI Gateway) call the yes/no type `boolean`, TypeSafe's own API calls it `noul`.
 - The grade is computed from the rubric points the grader marks as met (weighted share; a wrong statement caps it at Hard), not from the model's overall impression. Rules in `flashcards/README.md`.
 - An appeal can change only the latest review of a card, because the schedule is rebuilt from the state before that review.

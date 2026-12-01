@@ -41,12 +41,12 @@ export default function NewDeckPage() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) throw new Error("Sign in again, then retry.");
+      if (!user) throw new Error("Sign in again. Then try again.");
       const pdfPath = `${user.id}/${crypto.randomUUID()}.pdf`;
       const { error: upError } = await supabase.storage
         .from("pdfs")
         .upload(pdfPath, file, { contentType: "application/pdf" });
-      if (upError) throw new Error(`The upload failed: ${upError.message}`);
+      if (upError) throw new Error(`The app could not upload the PDF: ${upError.message}`);
 
       setSeconds(0);
       setStep("write");
@@ -56,10 +56,10 @@ export default function NewDeckPage() {
         body: JSON.stringify({ title: title.trim() || file.name, pdfPath, pageCount }),
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Making the cards failed.");
+      if (!res.ok) throw new Error(body.error || "The AI could not make the cards.");
       router.push(`/decks/${body.id}/cards`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : "An error occurred. Try again.");
       setStep("idle");
     }
   }
@@ -81,10 +81,10 @@ export default function NewDeckPage() {
           <input value={title} maxLength={120} disabled={busy} onChange={(e) => setTitle(e.target.value)} />
         </label>
         {error && <p className="error">{error}</p>}
-        {step === "upload" && <p className="note busy">Uploading the PDF…</p>}
+        {step === "upload" && <p className="note busy">The app uploads the PDF. Please wait.</p>}
         {step === "write" && (
           <p className="note busy">
-            The AI is reading the chapter and writing the cards. This takes 1–4 minutes. Keep this page open. ({seconds} s)
+            The AI reads the chapter and writes the cards. This takes 1 to 4 minutes. Keep this page open. ({seconds} s)
           </p>
         )}
         <div className="row">

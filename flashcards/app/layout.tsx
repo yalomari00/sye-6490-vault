@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI Flashcards",
-  description: "Flashcards made from your chapter PDF. The AI grades your answers.",
+  description: "The AI makes flashcards from your chapter PDF. The AI grades your answers.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -9,7 +9,7 @@ import type { CardRow, DeckRow } from "@/lib/types";
 export default function CardsPage(props: PageProps<"/decks/[id]/cards">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Loading the cards…</p>}>
+      <Suspense fallback={<p className="muted">The app gets the cards. Please wait.</p>}>
         <Cards params={props.params} />
       </Suspense>
     </main>
@@ -35,10 +35,10 @@ async function Cards({ params }: { params: Promise<{ id: string }> }) {
       </p>
       <h1>Check the cards: {deck.title}</h1>
       <p className="muted">
-        Read each card. Approve it, change it, or delete it. Only approved cards come up when you study.
+        Read each card. Then approve, change or delete it. You study only the approved cards.
       </p>
-      {deck.status === "failed" && <p className="error">Making the cards failed: {deck.error}</p>}
-      {deck.status === "generating" && <p className="note busy">The AI is still making the cards. Reload in a minute.</p>}
+      {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
+      {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Reload this page in one minute.</p>}
       <CardsEditor deckId={deck.id} initialCards={cards ?? []} />
     </>
   );

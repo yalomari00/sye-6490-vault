@@ -39,7 +39,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } else {
-      setMessage({ kind: "info", text: "Account made. Open the link in the email we sent you, then sign in." });
+      setMessage({ kind: "info", text: "We made your account. Open the link in the email from us. Then sign in." });
     }
   }
 

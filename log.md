@@ -125,3 +125,8 @@ type: log
 - agent: claude-code
 - what: Added lib/jev.ts (TypeSafe POST /v1/systemone, one noul question per rubric point + misconception check). At the user's request, grading and appeals use only Jev, with no Claude fallback; Claude writes the feedback text. Tested locally (Good at 96%, appeal kept), pushed master (0385c35) and redeployed https://ai-flashcards-umber.vercel.app. The user put TYPESAFE_API_KEY in .env.local and Vercel.
 - pages: [[ai-flashcards]], [[2026-11-30-flashcards-stack]]
+
+## [2026-12-01 01:30] log | ai-flashcards | ASD-STE100 for all generated and app text
+- agent: claude-code
+- what: Added flashcards/lib/ste.ts (STE rules + sentence-length check) and put the rules in every Claude prompt; long sentences in new cards get a text-only shorten pass. Rewrote 62 screen and error messages in STE. Tested with C16.pdf: 25 cards, 222 sentences, all 25 words or fewer (average 13), no contractions; Jev-graded feedback also in STE.
+- pages: [[ai-flashcards]]

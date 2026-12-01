@@ -44,7 +44,7 @@ function whenDue(iso: string) {
 async function postJson<T>(url: string, body: object): Promise<T> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Something went wrong. Try again.");
+  if (!res.ok) throw new Error(json.error || "An error occurred. Try again.");
   return json as T;
 }
 
@@ -62,15 +62,15 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
     const count = (g: GradeName) => grades.filter((x) => x === g).length;
     return (
       <section className="panel stack">
-        <h2>Session done</h2>
+        <h2>The session is complete</h2>
         <p>
           You answered {grades.length} cards: {count("easy")} easy, {count("good")} good, {count("hard")} hard,{" "}
           {count("again")} again.
         </p>
-        <p className="muted small">Each card comes back when it is due. Cards graded &quot;Again&quot; come back soonest.</p>
+        <p className="muted small">The app shows each card again when it is due. It shows the cards with the grade &quot;Again&quot; first.</p>
         <div className="row">
           <Link className="btn primary" href="/">
-            Back to your decks
+            Go to your decks
           </Link>
         </div>
       </section>
@@ -85,7 +85,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
       setResult(r);
       setGrades((g) => [...g, r.grade]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : "An error occurred. Try again.");
     } finally {
       setBusy(false);
     }
@@ -119,7 +119,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
           <textarea
             value={answer}
             disabled={busy || !!result}
-            placeholder="Answer in your own words, in 1–4 sentences."
+            placeholder="Write your answer in 1 to 4 sentences. Use your own words."
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && answer.trim() && !busy && !result) check();
@@ -130,7 +130,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
         {!result && (
           <div className="row">
             <button className="btn primary" disabled={!answer.trim() || busy} onClick={check}>
-              {busy ? "Grading…" : "Check my answer"}
+              {busy ? "Jev grades your answer…" : "Check my answer"}
             </button>
             <span className="muted small">Ctrl/⌘ + Enter</span>
           </div>
@@ -198,7 +198,7 @@ function ResultPanel({
       setAppeal(a);
       onAppealed(a.newGrade);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : "An error occurred. Try again.");
     } finally {
       setBusy(false);
     }
@@ -214,10 +214,10 @@ function ResultPanel({
         <span className="row">
           <span className={`grade ${grade}`}>{LABEL[grade]}</span>
           <span className="muted small">
-            Graded by Jev · confidence {Math.round(result.confidence * 100)}%
+            Grade by Jev · confidence {Math.round(result.confidence * 100)}%
           </span>
         </span>
-        <span className="muted small">Comes back {whenDue(nextDue)}</span>
+        <span className="muted small">Next review {whenDue(nextDue)}</span>
       </div>
 
       <p>{result.feedback}</p>
@@ -249,8 +249,8 @@ function ResultPanel({
           <p>
             <b>
               {appeal.decision === "changed"
-                ? `Grade changed from ${LABEL[appeal.oldGrade]} to ${LABEL[appeal.newGrade]}.`
-                : `Grade stays ${LABEL[appeal.newGrade]}.`}
+                ? `Jev changed the grade from ${LABEL[appeal.oldGrade]} to ${LABEL[appeal.newGrade]}.`
+                : `Jev kept the grade ${LABEL[appeal.newGrade]}.`}
             </b>{" "}
             {appeal.explanation}
           </p>
@@ -270,14 +270,14 @@ function ResultPanel({
             Why is the grade wrong?
             <textarea
               value={reason}
-              placeholder="For example: my answer says X, which is the same as point 2."
+              placeholder="Example: My answer says X. X is the same as point 2."
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
           {error && <p className="error">{error}</p>}
           <div className="row">
             <button className="btn" disabled={reason.trim().length < 5 || busy} onClick={sendAppeal}>
-              {busy ? "Checking again…" : "Send appeal"}
+              {busy ? "Jev checks your answer again…" : "Send appeal"}
             </button>
             <button className="btn link" disabled={busy} onClick={() => setAppealOpen(false)}>
               Cancel

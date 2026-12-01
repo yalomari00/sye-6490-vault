@@ -12,6 +12,6 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/decks/[id]
     .eq("deck_id", id)
     .eq("status", "draft")
     .select("id");
-  if (error) return NextResponse.json({ error: "Couldn't approve the cards." }, { status: 500 });
+  if (error) return NextResponse.json({ error: "The app could not approve the cards." }, { status: 500 });
   return NextResponse.json({ approved: data.length });
 }
