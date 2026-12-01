@@ -165,3 +165,8 @@ type: log
 - agent: claude-code
 - what: Study sessions save the card list, done cards, current card and unsent answers (migration 005 run in Supabase); the study page is a carousel (Previous/Later, swipe, arrow keys, dots) and a card stays until answered. Phase 3: teach it back (AI as a confused student, feedback on explained/missed/wrong points) and boss battle (10 weakest cards, 3 lives, combo XP, medals). Added flashcards/testing/ (10-step manual UI test and a report template). Tested locally: resume, swipe/keys, full won and lost battles. Not tested with a real AI key: teach-it-back chat, written answers in battle.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 09:10] decision | ai-flashcards | Jev grades all answer formats
+- agent: claude-code
+- what: With a Jev key, quick answers (true/false, multiple choice, select all, fill in the blank) are now graded by Jev too (lib/jev.ts jevJudgeQuick; answer key in the state, yes/no questions, per-option for select all). Without a Jev key, code still checks quick answers. Settings text updated. Tested with fake Jev replies and on localhost without a Jev key; not tested with a real Jev key.
+- pages: [[ai-flashcards]], [[2026-12-01-per-user-api-keys]]

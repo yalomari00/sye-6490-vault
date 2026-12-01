@@ -29,11 +29,11 @@ const KEYS: { id: KeyName; label: string; where: string; url: string }[] = [
 type Result = { ok: boolean; message: string };
 
 const KIND_HINT = {
-  open: "You write 1 to 4 sentences. Jev or your AI grades the answer.",
-  tf: "You choose True or False. Instant check.",
-  mcq: "You choose 1 of 4 options. Instant check.",
-  multi: "You choose all correct options. Instant check.",
-  cloze: "You write 1 to 3 missing words. Instant check.",
+  open: "You write 1 to 4 sentences. Jev grades the answer. Without a Jev key, your AI grades it.",
+  tf: "You choose True or False. Jev grades it. Without a Jev key, the app checks it at once.",
+  mcq: "You choose 1 of 4 options. Jev grades it. Without a Jev key, the app checks it at once.",
+  multi: "You choose all correct options. Jev grades it. Without a Jev key, the app checks it at once.",
+  cloze: "You write 1 to 3 missing words. Jev grades it. Without a Jev key, the app checks it at once.",
 } as const;
 
 const MIX_PRESETS: { label: string; mix: QuestionMix }[] = [

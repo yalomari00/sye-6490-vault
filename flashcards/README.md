@@ -5,7 +5,7 @@ you type an answer, the AI grades it against the rubric, and the app schedules t
 
 Status: Phase 1 is done and online. **Each user adds their own API keys on the Settings page.** The app has no AI keys of its own.
 - The user picks the AI for cards and feedback: Claude, ChatGPT or Gemini.
-- Jev grades answers and appeals when the user saved a Jev key. Without a Jev key, the user's own AI grades.
+- Jev grades **all** answers (written and quick formats) and appeals when the user saved a Jev key. Without a Jev key, the user's own AI grades written answers and the app checks quick answers in code.
 - Keys are tested before they are saved, then stored encrypted (AES-256-GCM, `lib/crypto.ts`). The browser never gets them back.
 
 ## What you need (one time)
@@ -117,13 +117,15 @@ If the answer says something wrong, the grade is at most Hard.
 
 ## Question formats
 
-| Format (`cards.kind`) | The learner | Graded by |
+| Format (`cards.kind`) | The learner | Graded by (with a Jev key: always Jev; without one:) |
 |---|---|---|
 | Written answer (`open`) | writes 1-4 sentences or speaks | Jev, or the user's AI, against the rubric |
 | True or false (`tf`) | taps True or False | the app, instantly (`lib/objective.ts`) |
 | Multiple choice (`mcq`) | picks 1 of 4 options | the app, instantly |
 | Select all that apply (`multi`) | picks 2+ of 4-5 options | the app: exact = Good, only right picks but some missing = Hard, any wrong pick = Again |
 | Fill in the blank (`cloze`) | writes 1-3 words | the app: accepted answers, singular/plural, one typo in words of 5+ letters |
+
+**With a Jev key**, quick answers go to Jev too (`jevJudgeQuick` in `lib/jev.ts`). The answer key is in the state, and Jev answers yes/no questions: true/false and multiple choice get one question ("Is the chosen option correct?"); select all gets one question for each option ("Did the learner handle this option correctly?"), so partly correct still gives Hard; fill in the blank gets one question ("Does the answer mean the same as an accepted answer?"), so a synonym can count. A probability of 0.5 or more is yes. If Jev fails, the app shows an error and the learner tries again (no fallback). The feedback text is the card's explanation.
 
 A right quick answer is Good, or Easy when the learner chose "Very sure". The share of each format is set in Settings ("Question types", must total 100%); the AI gets exact counts (`mixCounts` in `lib/cards.ts`). Correct answers stay on the server until the learner answers. Appeals are possible for written answers and wrong fill-in-the-blank answers (the grader checks if the word means the same).
 

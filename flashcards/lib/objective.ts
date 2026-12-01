@@ -1,6 +1,7 @@
 import type { CardRow, GradeName } from "./types";
 
-// Quick formats are graded here, in code: no AI call, instant and free.
+// Quick formats are graded by Jev when the user has a Jev key (lib/jev.ts, jevJudgeQuick).
+// Without a Jev key they are graded here, in code: no AI call, instant and free.
 export type ObjectiveResult = { grade: GradeName; correct: boolean; partial: boolean };
 
 const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -43,6 +44,10 @@ export function clozeMatches(answer: string, accepted: string[]): boolean {
 }
 
 // Right = Good, or Easy when the learner was very sure. Select-all: some right and nothing wrong = Hard.
+export function quickGrade(correct: boolean, partial: boolean, confidence: number): GradeName {
+  return correct ? (confidence === 4 ? "easy" : "good") : partial ? "hard" : "again";
+}
+
 export function gradeObjective(
   card: Pick<CardRow, "kind" | "correct" | "accepted_answers">,
   input: { chosen?: number[]; answer?: string },
@@ -60,6 +65,5 @@ export function gradeObjective(
       partial = picksRight > 0 && chosen.every((i) => card.correct.includes(i));
     }
   }
-  const grade: GradeName = correct ? (confidence === 4 ? "easy" : "good") : partial ? "hard" : "again";
-  return { grade, correct, partial };
+  return { grade: quickGrade(correct, partial, confidence), correct, partial };
 }

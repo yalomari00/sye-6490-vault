@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { gradeAnswer, type GradeResult } from "@/lib/grader";
-import { gradeObjective } from "@/lib/objective";
+import { gradeObjective, quickGrade } from "@/lib/objective";
+import { jevJudgeQuick } from "@/lib/jev";
 import { loadSettings, userAi } from "@/lib/settings";
 import { aiErrorMessage } from "@/lib/errors";
 import { nextState, type StoredState } from "@/lib/schedule";
@@ -65,15 +66,36 @@ export async function POST(request: Request) {
     .eq("card_id", cardId)
     .maybeSingle<{ fsrs: StoredState }>();
 
+  // Jev grades every answer when the user saved a Jev key. Without one: the user's AI grades written answers,
+  // and the app checks quick answers in code.
+  const settings = await loadSettings(supabase, user.id);
+  const jevKey = settings.keys.typesafe;
   let result: Graded;
   if (card.kind === "open") {
-    const settings = await loadSettings(supabase, user.id);
     try {
       result = await gradeAnswer({ jevKey: settings.keys.typesafe, ai: userAi(settings) }, card, answer);
     } catch (e) {
       console.error("grading failed", e);
       return NextResponse.json({ error: aiErrorMessage(e, "The app could not grade the answer. Try again.") }, { status: 502 });
     }
+  } else if (jevKey) {
+    let j;
+    try {
+      j = await jevJudgeQuick(jevKey, { ...card, kind: card.kind }, { chosen, answer });
+    } catch (e) {
+      console.error("Jev grading failed", e);
+      return NextResponse.json({ error: "Jev did not answer. Check your Jev key in Settings, then try again." }, { status: 502 });
+    }
+    result = {
+      grade: quickGrade(j.correct, j.partial, confidence),
+      grader: "jev",
+      confidence: j.confidence,
+      met: [],
+      missed: [],
+      feedback: card.explanation ?? "",
+      correct: j.correct,
+      partial: j.partial,
+    };
   } else {
     const o = gradeObjective(card, { chosen, answer }, confidence);
     result = { grade: o.grade, grader: "auto", confidence: 1, met: [], missed: [], feedback: card.explanation ?? "", correct: o.correct, partial: o.partial };

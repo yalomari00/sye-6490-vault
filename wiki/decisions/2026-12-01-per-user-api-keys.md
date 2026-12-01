@@ -26,3 +26,5 @@ The owner wants every user to pay for their own AI use, and wants ChatGPT and Ge
 - `APP_ENCRYPTION_KEY` must stay the same in `.env.local` and Vercel (both use the same database). If it changes, every user must enter their keys again.
 - ChatGPT (`gpt-6.2-astra` / `gpt-6.2-sol`) and Gemini (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`) model ids come from the vendors' docs as of 2026-11-30; update `flashcards/lib/ai/openai.ts` and `gemini.ts` when they change.
 - Supersedes the "Jev only, no fallback" grading rule in [[2026-11-30-flashcards-stack]].
+
+> Updated 2026-12-01: previously Jev graded only written answers and quick formats were always checked in code; now Jev grades all answers when the user has a Jev key, because the user wants Jev as the one grader. Without a Jev key, quick answers are still checked in code.
