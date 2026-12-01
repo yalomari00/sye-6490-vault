@@ -50,7 +50,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
   let result;
   try {
     result = await reviewAppeal(card, review.answer_text, review.met_points.map((p) => p.id), parsed.data.reason);
-  } catch {
+  } catch (e) {
+    console.error("appeal grading failed", e);
     return NextResponse.json({ error: "The grader didn't answer. Try again." }, { status: 502 });
   }
 

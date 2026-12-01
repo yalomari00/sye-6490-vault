@@ -110,3 +110,8 @@ type: log
 - agent: claude-code
 - what: Built flashcards/ (Next.js 16 + Supabase + Claude API + ts-fsrs) on branch flashcards-phase1: PDF upload via Files API, card writing with rubric/page/quote, card check page, study with rubric-based grading, feedback with chapter page, appeals, FSRS schedule. Type-check, lint and build pass; scheduler tested; not yet tested end to end (needs Supabase project and Anthropic key). Jev not connected yet: Claude grades. Installed Node 26.13.1 with Homebrew on the Mac.
 - pages: [[ai-flashcards]], [[2026-11-30-flashcards-stack]], [[study-buddy]]
+
+## [2026-11-30 23:59] log | ai-flashcards | Supabase set up; Phase 1 tested end to end on localhost
+- agent: claude-code
+- what: Made the free Supabase project ai-flashcards (migration run, Confirm email off) with the user signing in and setting the DB password. Tested the full path with C5.pdf and two test accounts: card writing, card check, grading (Easy / Again / Again as expected), chapter page, appeal, privacy between users. Fixed a Cache Components prerender error, a Files API filename error, raw API errors in the UI, plurals, and point ids in feedback.
+- pages: [[ai-flashcards]]

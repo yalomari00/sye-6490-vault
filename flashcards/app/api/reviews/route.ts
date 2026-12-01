@@ -34,7 +34,8 @@ export async function POST(request: Request) {
   let result;
   try {
     result = await gradeAnswer(card, answer);
-  } catch {
+  } catch (e) {
+    console.error("grading failed", e);
     return NextResponse.json({ error: "The grader didn't answer. Try again." }, { status: 502 });
   }
 

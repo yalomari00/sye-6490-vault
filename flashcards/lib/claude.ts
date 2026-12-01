@@ -35,7 +35,8 @@ export async function askJson<S extends z.ZodType>(opts: {
 }
 
 // The file expires after an hour: it's only needed while the cards are being written.
-export async function uploadPdf(bytes: ArrayBuffer, filename: string): Promise<string> {
+export async function uploadPdf(bytes: ArrayBuffer, title: string): Promise<string> {
+  const filename = `${title.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "chapter"}.pdf`;
   const file = await claude().files.upload({
     file: await toFile(Buffer.from(bytes), filename, { type: "application/pdf" }),
     expires_in_seconds: 3600,

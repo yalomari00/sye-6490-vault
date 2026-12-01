@@ -33,11 +33,12 @@ type Appeal = {
 const LABEL: Record<GradeName, string> = { again: "Again", hard: "Hard", good: "Good", easy: "Easy" };
 
 function whenDue(iso: string) {
-  const mins = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
-  if (mins < 60) return `in ${Math.max(1, mins)} minutes`;
+  const plural = (n: number, unit: string) => `in ${n} ${unit}${n === 1 ? "" : "s"}`;
+  const mins = Math.max(1, Math.round((new Date(iso).getTime() - Date.now()) / 60000));
+  if (mins < 60) return plural(mins, "minute");
   const hours = Math.round(mins / 60);
-  if (hours < 36) return `in ${hours} hours`;
-  return `in ${Math.round(hours / 24)} days`;
+  if (hours < 36) return plural(hours, "hour");
+  return plural(Math.round(hours / 24), "day");
 }
 
 async function postJson<T>(url: string, body: object): Promise<T> {

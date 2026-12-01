@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { uploadPdf } from "@/lib/claude";
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   try {
     const { data: pdf, error: dlError } = await supabase.storage.from("pdfs").download(pdfPath);
     if (dlError || !pdf) throw new Error("Couldn't read the uploaded PDF.");
-    const fileId = await uploadPdf(await pdf.arrayBuffer(), `${title}.pdf`);
+    const fileId = await uploadPdf(await pdf.arrayBuffer(), title);
     const cards = await generateCards(fileId, title, pageCount);
 
     const { error: insError } = await supabase.from("cards").insert(
@@ -41,7 +42,13 @@ export async function POST(request: NextRequest) {
     await supabase.from("decks").update({ status: "ready" }).eq("id", deck.id);
     return NextResponse.json({ id: deck.id, cards: cards.length });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Something went wrong while making the cards.";
+    console.error("making cards failed", e);
+    const message =
+      e instanceof Anthropic.APIError
+        ? `The Claude API returned an error (${e.status ?? "no status"}). Try again in a minute.`
+        : e instanceof Error
+          ? e.message
+          : "Something went wrong while making the cards.";
     await supabase.from("decks").update({ status: "failed", error: message }).eq("id", deck.id);
     return NextResponse.json({ id: deck.id, error: message }, { status: 502 });
   }

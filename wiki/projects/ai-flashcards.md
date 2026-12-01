@@ -78,11 +78,14 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 ## Status
 - 2026-11-30: **Phase 1 code written** on branch `flashcards-phase1`: upload PDF → Claude writes 12–25 cards with rubric, page and quote → check page (approve / change / delete / approve all) → study (type answer → grade → feedback, met/missed points, model answer, quote, chapter page) → appeal → FSRS schedule.
 - Checked: type-check, lint and production build pass; scheduler tested (Again ≈ minutes, Easy ≈ 8 days); login redirect and 401 on the API checked in the browser.
-- **Not tested end to end yet**: needs a Supabase project and an Anthropic API key.
+- **Tested end to end on localhost, 2026-11-30**, with `raw/docs/C5.pdf` (17.9 MB, 31 pages) and two test accounts (logins in the git-ignored `flashcards/.env.local`): 27 cards in ~90 s, pages 1–29, 8 topics, no watermark text; change / delete / approve all work; a full answer got Easy (97%), a partial one Again (1 of 4 points), a swapped answer Again (95%); the chapter page renders; an appeal kept the grade with a fair reason; a second user sees no decks, gets 404 on the first user's deck, and the approve API changes 0 cards.
+- Fixed during the test: `Date.now()` prerender error (Cache Components; `connection()` before the auth client), the Files API rejecting ":" in file names, raw API errors shown to users, "1 minutes", point ids ("p3") in feedback.
+- Not tested yet: the "changed" result of an appeal (recompute logic is unit-tested), the 31 MB C14.pdf, Vercel.
 - **Jev not connected**: Claude grades every answer (`grader: "claude"` is saved on each review) until we have Jev's API docs.
 
 ## Next steps
-- [ ] Make the Supabase project, run the migration, put the keys in `flashcards/.env.local`, then test the full path with `raw/docs/C5.pdf` (and C14, the largest at 31 MB).
+- [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
+- [ ] Let users delete a deck (a failed deck can't be removed today).
 - [ ] Get the Jev API docs and key; add a Jev grader in `flashcards/lib/grader.ts` with Claude as the fallback.
 - [ ] Deploy to Vercel; check that the 300-second limit is enough for card writing.
 - [ ] Phase 2: confidence rating, voice answers, weak topics.
