@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       card_id: cardId,
       answer_text: answer,
       grade: result.grade,
-      grader: "claude",
+      grader: result.grader,
       grader_confidence: result.confidence,
       met_points: result.met,
       missed_points: result.missed,
@@ -65,6 +65,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     reviewId: review.id,
     grade: result.grade,
+    grader: result.grader,
     confidence: result.confidence,
     feedback: result.feedback,
     met: result.met,
