@@ -18,7 +18,7 @@ The group wants it as soon as possible, and classmates (not developers) will cha
 ## Decision (group, 2026-11-30)
 - **Platform:** our own website, not a claude.ai page like the [[study-buddy]].
 - **Cards:** Claude only (`claude-opus-5-5`) reads the PDF and writes the cards.
-- **Grading:** Jev (the group has access). Claude grades until the Jev adapter is written, and stays as the fallback.
+- **Grading:** Jev only (the group has access), for answers and appeals. > Updated 2026-12-01: previously Claude was the fallback; the user chose no fallback, so a Jev failure shows an error. Claude only writes the feedback text.
 - **Stack:** Next.js + TypeScript in `flashcards/` in this repo; Supabase for login, database and PDF storage; Vercel for hosting; ts-fsrs for scheduling.
 
 ## Why

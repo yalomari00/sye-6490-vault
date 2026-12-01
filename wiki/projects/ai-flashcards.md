@@ -81,12 +81,11 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - **Tested end to end on localhost, 2026-11-30**, with `raw/docs/C5.pdf` (17.9 MB, 31 pages) and two test accounts (logins in the git-ignored `flashcards/.env.local`): 27 cards in ~90 s, pages 1–29, 8 topics, no watermark text; change / delete / approve all work; a full answer got Easy (97%), a partial one Again (1 of 4 points), a swapped answer Again (95%); the chapter page renders; an appeal kept the grade with a fair reason; a second user sees no decks, gets 404 on the first user's deck, and the approve API changes 0 cards.
 - Fixed during the test: `Date.now()` prerender error (Cache Components; `connection()` before the auth client), the Files API rejecting ":" in file names, raw API errors shown to users, "1 minutes", point ids ("p3") in feedback.
 - Not tested yet: the "changed" result of an appeal (recompute logic is unit-tested), the 31 MB C14.pdf, Vercel.
-- **Jev not connected**: Claude grades every answer (`grader: "claude"` is saved on each review) until we have Jev's API docs.
+- **Jev connected (2026-12-01)**: only Jev grades answers and appeals (`lib/jev.ts`, TypeSafe `POST /v1/systemone`, model `jev-latest`, one yes/no "noul" question per rubric point plus a "states something wrong" check). No Claude fallback by the user's choice: without a key or when Jev fails, the learner sees an error. Claude only writes the feedback text. Tested on localhost: partial answer = Good (96%, ~4 s), appeal kept the grade. `TYPESAFE_API_KEY` is in `flashcards/.env.local` and in Vercel (Secret), added by the user.
 
 ## Next steps
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
 - [ ] Let users delete a deck (a failed deck can't be removed today).
-- [ ] Get the Jev API docs and key; add a Jev grader in `flashcards/lib/grader.ts` with Claude as the fallback.
 - [ ] Make a deck on the live site and check that card writing finishes within the 300-second limit.
 - [ ] Add the git commit email to the Vercel account (or invite deployers to the team) so `vercel deploy --prod` works without the git-free copy.
 - [ ] Phase 2: confidence rating, voice answers, weak topics.
@@ -96,7 +95,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [[2026-11-30-flashcards-stack]] — own website: Next.js + Supabase + Vercel, Claude for cards, Jev for grading, ts-fsrs
 
 ## Lessons / gotchas
-- Jev's API is unknown to agents; nothing calls it yet.
+- Jev API: official reference at https://docs.typesafe.ai/api (OpenAPI 0.2.0). Question types are `noul` (yes/no probability), `choice`, `score`, `box`; third-party pages (Vercel AI Gateway) call the yes/no type `boolean`, TypeSafe's own API calls it `noul`.
 - The grade is computed from the rubric points the grader marks as met (weighted share; a wrong statement caps it at Hard), not from the model's overall impression. Rules in `flashcards/README.md`.
 - An appeal can change only the latest review of a card, because the schedule is rebuilt from the state before that review.
 - Vercel: a project made with `vercel project add` has no framework preset, so the first deploy failed ("Output Directory public is empty"); `flashcards/vercel.json` sets `"framework": "nextjs"`. Vercel also blocks deploys whose last git commit email isn't a team member ("commit author doesn't have access"); deploying from a copy without `.git` avoids it.
@@ -105,3 +104,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 ## History
 - 2026-11-30 — created from the group's idea and a gap analysis against the [[study-buddy]].
 - 2026-11-30 — group chose its own website, Claude-only cards, Jev grading, deadline ASAP; Phase 1 written.
+- 2026-12-01 — Jev connected; the user chose Jev-only grading (no Claude fallback).

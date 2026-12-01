@@ -120,3 +120,8 @@ type: log
 - agent: claude-code
 - what: Deployed flashcards/ to https://ai-flashcards-umber.vercel.app (Vercel project ai-flashcards, team ai-project-6d7d, Hobby). The user signed in, approved the CLI and added ANTHROPIC_API_KEY as a Secret; Claude added the Supabase settings. Added vercel.json (framework nextjs) and .vercelignore (keeps .env files out). Deployed from a git-free copy because Vercel blocks commits by authors outside the team. Set the Supabase Site URL to the live site. Checked: login redirect and 401 on the API on the live site.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 00:50] log | ai-flashcards | Jev grading connected (Jev only)
+- agent: claude-code
+- what: Added lib/jev.ts (TypeSafe POST /v1/systemone, one noul question per rubric point + misconception check). At the user's request, grading and appeals use only Jev, with no Claude fallback; Claude writes the feedback text. Tested locally (Good at 96%, appeal kept), pushed master (0385c35) and redeployed https://ai-flashcards-umber.vercel.app. The user put TYPESAFE_API_KEY in .env.local and Vercel.
+- pages: [[ai-flashcards]], [[2026-11-30-flashcards-stack]]
