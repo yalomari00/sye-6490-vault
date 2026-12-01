@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
     const cards = await generateCards(ai, await pdf.arrayBuffer(), title, pageCount, {
       count: settings.prefs.card_count,
       detail: settings.prefs.card_detail,
+      mix: settings.prefs.question_mix,
     });
 
     const { error: insError } = await supabase.from("cards").insert(

@@ -7,6 +7,7 @@ import { checkJevKey } from "@/lib/jev";
 import { aiErrorMessage, isBadKey } from "@/lib/errors";
 import { CARD_DETAILS, KEY_NAMES, loadSettingsRow, prefsOf, type KeyName, type StoredKeys } from "@/lib/settings";
 import { isTimeZone } from "@/lib/day";
+import { KINDS, type CardKind } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -17,6 +18,9 @@ const Body = z.object({
   prefs: z
     .object({
       card_count: z.number().int().min(5).max(40),
+      question_mix: z
+        .object(Object.fromEntries(KINDS.map((k) => [k, z.number().int().min(0).max(100)])) as Record<CardKind, z.ZodNumber>)
+        .refine((m) => Object.values(m).reduce((s, n) => s + n, 0) === 100, "The question types must add up to 100%."),
       card_detail: z.enum(CARD_DETAILS),
       new_per_day: z.number().int().min(0).max(500),
       reviews_per_day: z.number().int().min(0).max(2000),
@@ -39,7 +43,7 @@ export async function PUT(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Some values are not in the allowed range. Cards: 5 to 40. New cards: 0 to 500. Reviews: 0 to 2000. Keys: 10 to 500 characters." },
+      { error: "Some values are not in the allowed range. Cards: 5 to 40. Question types: 0 to 100 each, 100% in total. New cards: 0 to 500. Reviews: 0 to 2000. Keys: 10 to 500 characters." },
       { status: 400 },
     );
   }

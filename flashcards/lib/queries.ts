@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CardRow } from "./types";
 
-type StudyCardRow = Pick<CardRow, "id" | "question" | "topic" | "source_page" | "position">;
+type StudyCardRow = Pick<CardRow, "id" | "kind" | "question" | "options" | "topic" | "source_page" | "position">;
 type Limits = { new_per_day: number; reviews_per_day: number };
 
 export type DeckPlan = {
@@ -48,7 +48,7 @@ function plan<C extends { id: string; position: number }>(
 export async function studyPlan(supabase: SupabaseClient, deckId: string, limits: Limits, dayStart: Date) {
   const { data: cards } = await supabase
     .from("cards")
-    .select("id, question, topic, source_page, position")
+    .select("id, kind, question, options, topic, source_page, position")
     .eq("deck_id", deckId)
     .eq("status", "approved")
     .order("position")

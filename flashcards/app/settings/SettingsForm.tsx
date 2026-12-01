@@ -9,6 +9,7 @@ function useTimeZone(): string | null {
 }
 import type { Provider } from "@/lib/ai/types";
 import type { CardDetail, StudyPrefs } from "@/lib/settings";
+import { KINDS, KIND_LABEL, type QuestionMix } from "@/lib/types";
 
 type KeyName = Provider | "typesafe";
 
@@ -26,6 +27,21 @@ const KEYS: { id: KeyName; label: string; where: string; url: string }[] = [
 ];
 
 type Result = { ok: boolean; message: string };
+
+const KIND_HINT = {
+  open: "You write 1 to 4 sentences. Jev or your AI grades the answer.",
+  tf: "You choose True or False. Instant check.",
+  mcq: "You choose 1 of 4 options. Instant check.",
+  multi: "You choose all correct options. Instant check.",
+  cloze: "You write 1 to 3 missing words. Instant check.",
+} as const;
+
+const MIX_PRESETS: { label: string; mix: QuestionMix }[] = [
+  { label: "Mixed", mix: { open: 50, mcq: 25, tf: 15, multi: 10, cloze: 0 } },
+  { label: "Mostly quick", mix: { open: 20, mcq: 35, tf: 20, multi: 10, cloze: 15 } },
+  { label: "Only written", mix: { open: 100, mcq: 0, tf: 0, multi: 0, cloze: 0 } },
+  { label: "Only quick", mix: { open: 0, mcq: 40, tf: 25, multi: 15, cloze: 20 } },
+];
 
 const DETAIL_CHOICES: { id: CardDetail; label: string; text: string }[] = [
   { id: "basic", label: "Basic", text: "Only the main ideas and the key terms. Short answers." },
@@ -93,8 +109,9 @@ export default function SettingsForm({
   }
 
   const set = Object.fromEntries(Object.entries(drafts).filter(([, v]) => v && v.trim()));
-  const { card_count, card_detail, new_per_day, reviews_per_day } = prefs;
-  const prefsToSave = { card_count, card_detail, new_per_day, reviews_per_day, ...(timeZone ? { time_zone: timeZone } : {}) };
+  const { card_count, question_mix, card_detail, new_per_day, reviews_per_day } = prefs;
+  const mixTotal = KINDS.reduce((sum, k) => sum + (Number.isNaN(question_mix[k]) ? 0 : question_mix[k]), 0);
+  const prefsToSave = { card_count, question_mix, card_detail, new_per_day, reviews_per_day, ...(timeZone ? { time_zone: timeZone } : {}) };
   const missingMain = !hints[provider];
 
   return (
@@ -126,6 +143,44 @@ export default function SettingsForm({
           max={40}
           onChange={(n) => setPref("card_count", n)}
         />
+        <fieldset>
+          <legend>
+            Question types <span className="hint">(percent of the cards; the total must be 100%)</span>
+          </legend>
+          <div className="row">
+            {MIX_PRESETS.map((p) => (
+              <button key={p.label} type="button" className="btn small" onClick={() => setPref("question_mix", p.mix)}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="mix">
+            {KINDS.map((k) => (
+              <label key={k} className="mix-row">
+                <span>
+                  {KIND_LABEL[k]}
+                  <span className="sub">{KIND_HINT[k]}</span>
+                </span>
+                <span className="pct">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={100}
+                    step={5}
+                    aria-label={`${KIND_LABEL[k]} percent`}
+                    value={Number.isNaN(question_mix[k]) ? "" : question_mix[k]}
+                    onChange={(e) => setPref("question_mix", { ...question_mix, [k]: e.target.valueAsNumber })}
+                  />
+                  %
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className={mixTotal === 100 ? "muted small" : "error"}>
+            Total: {mixTotal}%{mixTotal === 100 ? "" : ". Change the numbers so that the total is 100%."}
+          </p>
+        </fieldset>
         <fieldset>
           <legend>Level of detail</legend>
           {DETAIL_CHOICES.map((d) => (
@@ -202,7 +257,7 @@ export default function SettingsForm({
 
       {error && <p className="error">{error}</p>}
       <div className="actions">
-        <button className="btn primary" disabled={busy} onClick={() => save({ provider, set, prefs: prefsToSave })}>
+        <button className="btn primary" disabled={busy || mixTotal !== 100} onClick={() => save({ provider, set, prefs: prefsToSave })}>
           {busy ? "The app tests your keys. Please wait…" : "Save settings"}
         </button>
         {saved && !busy && <span className="muted small">The app saved your settings.</span>}

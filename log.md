@@ -155,3 +155,8 @@ type: log
 - agent: claude-code
 - what: Required confidence choice before each answer (saved; sure-but-wrong / unsure-but-right notes), Speak button using the browser Web Speech API (answer_mode voice), weak topics page per deck (share of Good/Easy per topic, weak below 70%, confidence summary) and a practice mode with the most-missed cards from weak topics. Tested locally on phone size: topics page (60% topic marked weak), practice queue, picker gating, server validation. Not tested: speech with a real microphone, and graded results with confidence (no AI key).
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 06:30] log | ai-flashcards | Quick question formats and a per-user mix
+- agent: claude-code
+- what: Added true/false, multiple choice, select all that apply and fill in the blank next to written answers. Quick formats are graded instantly in code (lib/objective.ts), no AI call; select-all gives partial credit (Hard); fill-in-the-blank accepts variants and one typo. Settings "Question types" sets the percent of each format (must total 100%, presets). Card check page shows and edits each format; the server checks each edit against the format's rules. Migration 004 run in Supabase. Tested locally with a temporary 4-card test deck (since deleted): instant grades, partial credit, variant match, sure-but-wrong note, edit validation, mix persistence. Found and fixed: a true/false edit could replace its options; stale dev server module.
+- pages: [[ai-flashcards]]

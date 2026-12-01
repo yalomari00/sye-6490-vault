@@ -110,3 +110,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-12-01 — per-user API keys; ChatGPT and Gemini added; owner keys removed from Vercel.
 - 2026-12-01 — study settings: number of cards (5-40), level of detail (basic/standard/detailed), new cards and reviews per day for each deck (Anki-style, midnight in the user's time zone). Migration 003.
 - 2026-12-01 — mobile-friendly redesign; Phase 2 done: confidence before each answer, Speak button (Web Speech API), weak topics page and practice mode.
+- 2026-12-01 — question formats: true/false, multiple choice, select all, fill in the blank (graded instantly in code) next to written answers; mix set per user in Settings. Migration 004.

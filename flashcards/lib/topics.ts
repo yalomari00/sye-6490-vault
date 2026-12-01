@@ -6,7 +6,7 @@ export const WEAK_RATE = 0.7;
 const PRACTICE_SIZE = 20;
 
 type ReviewRow = { card_id: string; grade: GradeName; confidence_before: number | null };
-type TopicCard = Pick<CardRow, "id" | "question" | "topic" | "source_page" | "position">;
+type TopicCard = Pick<CardRow, "id" | "kind" | "question" | "options" | "topic" | "source_page" | "position">;
 
 export type TopicStat = {
   topic: string;
@@ -32,7 +32,7 @@ const isRight = (g: GradeName) => g === "good" || g === "easy";
 export async function deckInsights(supabase: SupabaseClient, deckId: string): Promise<DeckInsights> {
   const { data: cards } = await supabase
     .from("cards")
-    .select("id, question, topic, source_page, position")
+    .select("id, kind, question, options, topic, source_page, position")
     .eq("deck_id", deckId)
     .eq("status", "approved")
     .order("position")

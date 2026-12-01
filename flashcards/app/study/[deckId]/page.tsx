@@ -11,7 +11,8 @@ import { startOfToday } from "@/lib/day";
 import type { DeckRow } from "@/lib/types";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const toStudyCard = ({ id, question, topic, source_page }: StudyCard) => ({ id, question, topic, source_page });
+// The correct answers stay on the server; the browser only gets what it needs to show the question.
+const toStudyCard = ({ id, kind, question, options, topic, source_page }: StudyCard): StudyCard => ({ id, kind, question, options, topic, source_page });
 
 export default function StudyPage(props: PageProps<"/study/[deckId]">) {
   return (

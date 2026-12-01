@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { decryptSecret } from "./crypto";
 import { aiClient, PROVIDERS, type AiClient, type Provider } from "./ai";
+import { DEFAULT_MIX, type QuestionMix } from "./types";
 
 export const KEY_NAMES = [...PROVIDERS, "typesafe"] as const;
 export type KeyName = (typeof KEY_NAMES)[number];
@@ -18,6 +19,7 @@ export type CardDetail = (typeof CARD_DETAILS)[number];
 
 export type StudyPrefs = {
   card_count: number;
+  question_mix: QuestionMix;
   card_detail: CardDetail;
   new_per_day: number;
   reviews_per_day: number;
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: SettingsRow = {
   card_provider: "claude",
   keys: {},
   card_count: 20,
+  question_mix: DEFAULT_MIX,
   card_detail: "standard",
   new_per_day: 20,
   reviews_per_day: 100,
@@ -46,14 +49,15 @@ export type UserSettings = {
 export async function loadSettingsRow(supabase: SupabaseClient): Promise<SettingsRow> {
   const { data } = await supabase
     .from("user_settings")
-    .select("card_provider, keys, card_count, card_detail, new_per_day, reviews_per_day, time_zone")
+    .select("card_provider, keys, card_count, question_mix, card_detail, new_per_day, reviews_per_day, time_zone")
     .maybeSingle<SettingsRow>();
   return data ? { ...DEFAULT_SETTINGS, ...data } : DEFAULT_SETTINGS;
 }
 
 export function prefsOf(row: SettingsRow): StudyPrefs {
   const { card_count, card_detail, new_per_day, reviews_per_day, time_zone } = row;
-  return { card_count, card_detail, new_per_day, reviews_per_day, time_zone };
+  const question_mix = { ...DEFAULT_MIX, ...(row.question_mix ?? {}) };
+  return { card_count, question_mix, card_detail, new_per_day, reviews_per_day, time_zone };
 }
 
 export async function loadSettings(supabase: SupabaseClient, userId: string): Promise<UserSettings> {

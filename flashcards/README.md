@@ -11,7 +11,7 @@ Status: Phase 1 is done and online. **Each user adds their own API keys on the S
 ## What you need (one time)
 
 1. **A Supabase project** (free) at supabase.com.
-   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**. Do the same with `002_user_settings.sql` and `003_study_settings.sql`, in order.
+   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**. Do the same with `002_user_settings.sql`, `003_study_settings.sql` and `004_question_formats.sql`, in order.
    2. Open **Authentication → Sign In / Providers → Email**. For class testing, turn off **Confirm email**.
    3. Open **Project Settings → API**. Copy the **Project URL** and the **publishable key**.
 2. **An encryption key** for `APP_ENCRYPTION_KEY`: run `openssl rand -base64 32`. Keep it. If it changes, users must enter their keys again.
@@ -110,3 +110,15 @@ If the answer says something wrong, the grade is at most Hard.
 - **Confidence:** before each answer the learner picks "I do not know", "Not sure", "Sure" or "Very sure" (required). It is saved in `reviews.confidence_before`. The result shows a note when the learner was sure but wrong, or not sure but right. It does not change the schedule.
 - **Voice:** the Speak button (`components/SpeakButton.tsx`) uses the browser's Web Speech API (Chrome, Edge, Safari; hidden in browsers without it). Speech becomes text in the answer box; the learner can change it before sending. Answers that used speech are saved with `answer_mode = 'voice'`. In Chrome the browser sends the audio to its own speech service.
 - **Weak topics:** `/decks/[id]/topics` (`lib/topics.ts`) shows the share of Good or Easy answers for each topic; below 70% is weak. It also shows how often the learner was sure but wrong. **Practice weak topics** opens `/study/[id]?practice=weak`: up to 20 cards from weak topics, most missed first, outside the daily limits (answers still update each card's schedule).
+
+## Question formats
+
+| Format (`cards.kind`) | The learner | Graded by |
+|---|---|---|
+| Written answer (`open`) | writes 1-4 sentences or speaks | Jev, or the user's AI, against the rubric |
+| True or false (`tf`) | taps True or False | the app, instantly (`lib/objective.ts`) |
+| Multiple choice (`mcq`) | picks 1 of 4 options | the app, instantly |
+| Select all that apply (`multi`) | picks 2+ of 4-5 options | the app: exact = Good, only right picks but some missing = Hard, any wrong pick = Again |
+| Fill in the blank (`cloze`) | writes 1-3 words | the app: accepted answers, singular/plural, one typo in words of 5+ letters |
+
+A right quick answer is Good, or Easy when the learner chose "Very sure". The share of each format is set in Settings ("Question types", must total 100%); the AI gets exact counts (`mixCounts` in `lib/cards.ts`). Correct answers stay on the server until the learner answers. Appeals are possible for written answers and wrong fill-in-the-blank answers (the grader checks if the word means the same).

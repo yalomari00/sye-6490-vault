@@ -48,12 +48,24 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
 
   const { data: card } = await supabase.from("cards").select("*").eq("id", review.card_id).single<CardRow>();
   if (!card) return NextResponse.json({ error: "The app cannot find the card." }, { status: 404 });
+  if (card.kind === "tf" || card.kind === "mcq" || card.kind === "multi") {
+    return NextResponse.json({ error: "This question has one fixed correct answer. You cannot appeal it." }, { status: 400 });
+  }
+  // A fill-in-the-blank appeal is checked as one rubric point: does the answer mean the same as the term?
+  const judged =
+    card.kind === "cloze"
+      ? {
+          question: card.question,
+          model_answer: card.accepted_answers[0] ?? card.model_answer,
+          rubric: [{ id: "p1", weight: 1, text: `The answer fills the blank with a term that means the same as "${card.accepted_answers.join('" or "')}".` }],
+        }
+      : card;
 
   const settings = await loadSettings(supabase, user.id);
   const graders = { jevKey: settings.keys.typesafe, ai: userAi(settings) };
   let result;
   try {
-    result = await reviewAppeal(graders, card, review.answer_text, parsed.data.reason);
+    result = await reviewAppeal(graders, judged, review.answer_text, parsed.data.reason);
   } catch (e) {
     console.error("appeal grading failed", e);
     const message = aiErrorMessage(e, "The app could not grade the answer. Try again.");
