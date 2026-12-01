@@ -81,7 +81,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - **Tested end to end on localhost, 2026-11-30**, with `raw/docs/C5.pdf` (17.9 MB, 31 pages) and two test accounts (logins in the git-ignored `flashcards/.env.local`): 27 cards in ~90 s, pages 1–29, 8 topics, no watermark text; change / delete / approve all work; a full answer got Easy (97%), a partial one Again (1 of 4 points), a swapped answer Again (95%); the chapter page renders; an appeal kept the grade with a fair reason; a second user sees no decks, gets 404 on the first user's deck, and the approve API changes 0 cards.
 - Fixed during the test: `Date.now()` prerender error (Cache Components; `connection()` before the auth client), the Files API rejecting ":" in file names, raw API errors shown to users, "1 minutes", point ids ("p3") in feedback.
 - Not tested yet: the "changed" result of an appeal (recompute logic is unit-tested), the 31 MB C14.pdf, Vercel.
-- **Jev connected (2026-12-01)**: only Jev grades answers and appeals (`lib/jev.ts`, TypeSafe `POST /v1/systemone`, model `jev-latest`, one yes/no "noul" question per rubric point plus a "states something wrong" check). No Claude fallback by the user's choice: without a key or when Jev fails, the learner sees an error. Claude only writes the feedback text. Tested on localhost: partial answer = Good (96%, ~4 s), appeal kept the grade. `TYPESAFE_API_KEY` is in `flashcards/.env.local` and in Vercel (Secret), added by the user.
+- **Per-user API keys (2026-12-01)**: each user saves their own keys on the Settings page (tested, then AES-256-GCM encrypted in `user_settings`) and picks Claude, ChatGPT or Gemini for cards and feedback. Jev grades with the user's Jev key; without one, the user's AI grades. The owner's Anthropic and Jev keys were removed from Vercel. Tested: encryption, request formats (fake replies), all 4 key checks against the real servers with fake keys. **Not tested with real ChatGPT or Gemini keys yet.**
 
 ## Next steps
 - [ ] Test the largest chapter, `raw/docs/C14.pdf` (31 MB).
@@ -91,6 +91,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [ ] Phase 3: teach it back, boss battle.
 
 ## Key decisions
+- [[2026-12-01-per-user-api-keys]] — each user brings their own AI keys (Claude, ChatGPT, Gemini, Jev); stored encrypted
 - [[2026-11-30-flashcards-stack]] — own website: Next.js + Supabase + Vercel, Claude for cards, Jev for grading, ts-fsrs
 
 ## Lessons / gotchas
@@ -106,3 +107,4 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - 2026-11-30 — group chose its own website, Claude-only cards, Jev grading, deadline ASAP; Phase 1 written.
 - 2026-12-01 — Jev connected; the user chose Jev-only grading (no Claude fallback).
 - 2026-12-01 — users can delete a deck (Delete deck button; removes cards, answers and the PDF).
+- 2026-12-01 — per-user API keys; ChatGPT and Gemini added; owner keys removed from Vercel.

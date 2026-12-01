@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { uploadPdf } from "@/lib/claude";
 import { generateCards } from "@/lib/cards";
+import { loadSettings, userAi } from "@/lib/settings";
+import { aiErrorMessage } from "@/lib/errors";
+import { PROVIDER_LABEL } from "@/lib/ai";
 
 export const maxDuration = 300;
 
@@ -22,6 +23,16 @@ export async function POST(request: NextRequest) {
   const { title, pdfPath, pageCount } = parsed.data;
   if (!pdfPath.startsWith(`${user.id}/`)) return NextResponse.json({ error: "That file is not yours." }, { status: 403 });
 
+  const settings = await loadSettings(supabase, user.id);
+  const ai = userAi(settings);
+  if (!ai) {
+    await supabase.storage.from("pdfs").remove([pdfPath]);
+    return NextResponse.json(
+      { error: `Add your ${PROVIDER_LABEL[settings.provider]} API key in Settings. Then try again.` },
+      { status: 400 },
+    );
+  }
+
   const { data: deck, error } = await supabase
     .from("decks")
     .insert({ title, pdf_path: pdfPath, page_count: pageCount })
@@ -32,8 +43,7 @@ export async function POST(request: NextRequest) {
   try {
     const { data: pdf, error: dlError } = await supabase.storage.from("pdfs").download(pdfPath);
     if (dlError || !pdf) throw new Error("The app could not read the PDF.");
-    const fileId = await uploadPdf(await pdf.arrayBuffer(), title);
-    const cards = await generateCards(fileId, title, pageCount);
+    const cards = await generateCards(ai, await pdf.arrayBuffer(), title, pageCount);
 
     const { error: insError } = await supabase.from("cards").insert(
       cards.map((c, i) => ({ ...c, deck_id: deck.id, position: i })),
@@ -43,12 +53,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id: deck.id, cards: cards.length });
   } catch (e) {
     console.error("making cards failed", e);
-    const message =
-      e instanceof Anthropic.APIError
-        ? `The Claude API sent an error (${e.status ?? "no status"}). Try again in one minute.`
-        : e instanceof Error
-          ? e.message
-          : "An error occurred. The AI could not make the cards.";
+    const message = aiErrorMessage(e, "An error occurred. The AI could not make the cards.");
     await supabase.from("decks").update({ status: "failed", error: message }).eq("id", deck.id);
     return NextResponse.json({ id: deck.id, error: message }, { status: 502 });
   }

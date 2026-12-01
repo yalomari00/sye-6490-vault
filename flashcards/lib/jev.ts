@@ -11,11 +11,16 @@ type SystemOneResponse = { model: string; answers: Record<string, { type: string
 
 export type JevJudgment = { metIds: string[]; misconception: boolean; confidence: number; model: string };
 
-export function jevConfigured(): boolean {
-  return Boolean(process.env.TYPESAFE_API_KEY);
+export async function checkJevKey(apiKey: string): Promise<void> {
+  const res = await fetch("https://api.typesafe.ai/v1/models", {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Jev returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
 export async function jevJudge(
+  apiKey: string,
   card: { question: string; rubric: RubricPoint[]; model_answer: string },
   answer: string,
   appealReason?: string,
@@ -38,7 +43,7 @@ export async function jevJudge(
 
   const res = await fetch(ENDPOINT, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.TYPESAFE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
       state: {

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { reviewAppeal, GradingError } from "@/lib/grader";
+import { reviewAppeal } from "@/lib/grader";
+import { loadSettings, userAi } from "@/lib/settings";
+import { aiErrorMessage } from "@/lib/errors";
 import { nextState, type StoredState } from "@/lib/schedule";
 import type { CardRow, GradeName, RubricPoint } from "@/lib/types";
 
@@ -47,12 +49,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/reviews/[id
   const { data: card } = await supabase.from("cards").select("*").eq("id", review.card_id).single<CardRow>();
   if (!card) return NextResponse.json({ error: "The app cannot find the card." }, { status: 404 });
 
+  const settings = await loadSettings(supabase, user.id);
+  const graders = { jevKey: settings.keys.typesafe, ai: userAi(settings) };
   let result;
   try {
-    result = await reviewAppeal(card, review.answer_text, parsed.data.reason);
+    result = await reviewAppeal(graders, card, review.answer_text, parsed.data.reason);
   } catch (e) {
     console.error("appeal grading failed", e);
-    const message = e instanceof GradingError ? e.message : "Jev could not grade the answer. Try again.";
+    const message = aiErrorMessage(e, "The app could not grade the answer. Try again.");
     return NextResponse.json({ error: message }, { status: 502 });
   }
 

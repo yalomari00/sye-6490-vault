@@ -13,6 +13,7 @@ updated: 2026-11-30
 
 ## Decisions
 - [[2026-11-30-flashcards-stack]] — flashcards: own website, Next.js + Supabase + Vercel, Claude cards, Jev grading (active)
+- [[2026-12-01-per-user-api-keys]] — flashcards: each user adds their own Claude/ChatGPT/Gemini/Jev keys, stored encrypted; owner keys removed (active)
 
 ## Concepts
 ### Ch 1 — What is systems engineering

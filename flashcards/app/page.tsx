@@ -5,6 +5,7 @@ import { getUser } from "@/lib/supabase/server";
 import TopBar from "@/components/TopBar";
 import DeleteDeckButton from "@/components/DeleteDeckButton";
 import { deckCounts } from "@/lib/queries";
+import { loadSettingsRow } from "@/lib/settings";
 import type { DeckRow } from "@/lib/types";
 
 export default function HomePage() {
@@ -21,14 +22,21 @@ async function Decks() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const [{ data: decks }, counts] = await Promise.all([
+  const [{ data: decks }, counts, settings] = await Promise.all([
     supabase.from("decks").select("*").order("created_at", { ascending: false }).returns<DeckRow[]>(),
     deckCounts(supabase),
+    loadSettingsRow(supabase),
   ]);
+  const hasAiKey = Boolean(settings.keys[settings.card_provider]);
 
   return (
     <>
       <TopBar email={user.email} />
+      {!hasAiKey && (
+        <p className="note">
+          Add your own API key before you start. Go to <Link href="/settings">Settings</Link>.
+        </p>
+      )}
       <div className="spread">
         <h1>Your decks</h1>
         <Link href="/decks/new" className="btn primary">

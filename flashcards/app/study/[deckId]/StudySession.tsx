@@ -7,9 +7,12 @@ import type { GradeName, RubricPoint } from "@/lib/types";
 
 export type StudyCard = { id: string; question: string; topic: string; source_page: number | null };
 
+const GRADER_LABEL = { jev: "Jev", claude: "Claude", openai: "ChatGPT", gemini: "Gemini" } as const;
+
 type Result = {
   reviewId: string;
   grade: GradeName;
+  grader: keyof typeof GRADER_LABEL;
   confidence: number;
   feedback: string;
   met: RubricPoint[];
@@ -214,7 +217,7 @@ function ResultPanel({
         <span className="row">
           <span className={`grade ${grade}`}>{LABEL[grade]}</span>
           <span className="muted small">
-            Grade by Jev · confidence {Math.round(result.confidence * 100)}%
+            Grade by {GRADER_LABEL[result.grader]} · confidence {Math.round(result.confidence * 100)}%
           </span>
         </span>
         <span className="muted small">Next review {whenDue(nextDue)}</span>

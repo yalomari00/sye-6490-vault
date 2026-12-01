@@ -1,19 +1,23 @@
 # AI Flashcards
 
-Upload a chapter PDF. Claude makes question cards with a rubric. You check the cards. Then you study:
+Upload a chapter PDF. Your AI (Claude, ChatGPT or Gemini) makes question cards with a rubric. You check the cards. Then you study:
 you type an answer, the AI grades it against the rubric, and the app schedules the card (spaced repetition).
 
-Status: Phase 1 is done and online. Only Jev (TypeSafe AI) grades answers and appeals; it needs `TYPESAFE_API_KEY`. Claude writes the cards and the feedback text.
+Status: Phase 1 is done and online. **Each user adds their own API keys on the Settings page.** The app has no AI keys of its own.
+- The user picks the AI for cards and feedback: Claude, ChatGPT or Gemini.
+- Jev grades answers and appeals when the user saved a Jev key. Without a Jev key, the user's own AI grades.
+- Keys are tested before they are saved, then stored encrypted (AES-256-GCM, `lib/crypto.ts`). The browser never gets them back.
 
 ## What you need (one time)
 
 1. **A Supabase project** (free) at supabase.com.
-   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**.
+   1. Open **SQL Editor → New query**. Paste all of `supabase/migrations/001_init.sql`. Click **Run**. Do the same with `002_user_settings.sql`.
    2. Open **Authentication → Sign In / Providers → Email**. For class testing, turn off **Confirm email**.
    3. Open **Project Settings → API**. Copy the **Project URL** and the **publishable key**.
-2. **An Anthropic API key** from console.anthropic.com → API keys.
-3. **A TypeSafe API key** for Jev, from the TypeSafe console. Required: without it, answers can't be graded.
-4. **Node.js 20.9 or newer.**
+2. **An encryption key** for `APP_ENCRYPTION_KEY`: run `openssl rand -base64 32`. Keep it. If it changes, users must enter their keys again.
+3. **Node.js 20.9 or newer.**
+
+No AI key is needed to run the app. Each user adds their own keys in **Settings** after they sign in.
 
 ## Run it on your computer
 
@@ -34,7 +38,7 @@ npm run dev
 ## Online (Vercel)
 
 Live site: https://ai-flashcards-umber.vercel.app
-Vercel project: `ai-flashcards` in the team `ai-project-6d7d` (free Hobby plan). The 3 settings from `.env.example` are saved in the project.
+Vercel project: `ai-flashcards` in the team `ai-project-6d7d` (free Hobby plan). The 3 settings from `.env.example` are saved in the project (`APP_ENCRYPTION_KEY` as a Secret).
 
 To deploy a new version (you need access to the Vercel team):
 
@@ -63,22 +67,27 @@ Notes:
 | Path | What it does |
 |---|---|
 | `app/decks/new/` | Upload a PDF. The browser sends it straight to Supabase Storage. |
-| `app/api/decks/route.ts` | Sends the PDF to Claude (Files API) and saves the cards as drafts. |
+| `app/api/decks/route.ts` | Sends the PDF to the user's AI and saves the cards as drafts. |
 | `app/decks/[id]/cards/` | Check the cards: approve, change, delete. |
 | `app/study/[deckId]/` | Study: answer, grade, feedback, chapter page, appeal. |
 | `app/api/reviews/` | Grading and appeals. |
+| `app/settings/`, `app/api/settings/` | Each user's AI choice and API keys (tested, then saved encrypted). |
+| `lib/ai/` | One client each for Claude (SDK), ChatGPT (Responses API) and Gemini (generateContent), all with the user's key. |
+| `lib/settings.ts`, `lib/crypto.ts` | Load and decrypt a user's keys on the server. |
 | `lib/cards.ts` | The card-writing prompt and the card check. |
 | `lib/jev.ts` | Calls Jev (TypeSafe `POST /v1/systemone`) to check each rubric point. |
-| `lib/grader.ts` | Sets the grade from the points Jev marks as met; Claude writes the feedback text. |
+| `lib/grader.ts` | Jev grades if the user has a Jev key, else the user's AI; sets the grade from the points met. |
 | `lib/schedule.ts` | Spaced repetition (ts-fsrs). |
 | `supabase/migrations/` | Database tables and access rules. |
 
 ## How the grade is set
 
 **Jev** (`lib/jev.ts`) gets one yes/no question per rubric point ("Does the answer state this idea?") and one more ("Does the answer state something wrong?").
-A point is met when Jev's probability is 0.5 or more. Jev doesn't write text, so Claude writes the feedback from Jev's result.
-There is no other grader: if Jev has no key, returns an error, or takes more than 15 seconds, the app shows an error and the learner tries again.
+A point is met when Jev's probability is 0.5 or more. Jev doesn't write text, so the user's AI writes the feedback from Jev's result.
+If Jev returns an error or takes more than 15 seconds, the app shows an error and the learner tries again.
 Appeals also go to Jev, with the learner's reason added; a point still counts only if the answer itself states it.
+
+**Without a Jev key**, the user's own AI (Claude, ChatGPT or Gemini) marks each rubric point as met or not, with the same rules.
 
 The app adds up the weights of the met points:
 

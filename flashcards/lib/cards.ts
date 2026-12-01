@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { askJson, pdfBlock } from "./claude";
+import type { AiClient } from "./ai";
 import { longSentences, MAX_STE_WORDS, STE_RULES } from "./ste";
 import type { RubricPoint } from "./types";
 
@@ -96,13 +96,13 @@ function longTexts(cards: NewCard[]): TextRef[] {
 }
 
 // A small text-only pass (no PDF) that splits over-long sentences; cards are kept even if some stay long.
-async function shortenLongSentences(cards: NewCard[]) {
+async function shortenLongSentences(ai: AiClient, cards: NewCard[]) {
   const refs = longTexts(cards);
   if (!refs.length) return;
   try {
-    const { items } = await askJson({
+    const { items } = await ai.askJson({
       system: `You edit flashcard text to follow ASD-STE100. Rewrite each item so that no sentence has more than ${MAX_STE_WORDS} words: split long sentences into shorter ones. Keep every fact, every technical name and the meaning. Return every item with the same id.\n\n${STE_RULES}`,
-      content: [{ type: "text", text: JSON.stringify({ items: refs.map(({ id, text }) => ({ id, text })) }) }],
+      text: JSON.stringify({ items: refs.map(({ id, text }) => ({ id, text })) }),
       schema: z.object({ items: z.array(z.object({ id: z.string(), text: z.string() })) }),
       effort: "low",
       maxTokens: 16000,
@@ -117,11 +117,12 @@ async function shortenLongSentences(cards: NewCard[]) {
   }
 }
 
-export async function generateCards(fileId: string, title: string, pageCount: number): Promise<NewCard[]> {
-  const doc = pdfBlock(fileId, title);
-  const first = await askJson({
+export async function generateCards(ai: AiClient, pdfBytes: ArrayBuffer, title: string, pageCount: number): Promise<NewCard[]> {
+  const pdf = await ai.uploadPdf(pdfBytes, title);
+  const first = await ai.askJson({
     system: SYSTEM,
-    content: [doc, { type: "text", text: `Write the flashcards for this chapter ("${title}", ${pageCount} pages).` }],
+    pdf,
+    text: `Write the flashcards for this chapter ("${title}", ${pageCount} pages).`,
     schema: GeneratedDeck,
     effort: "high",
     maxTokens: 64000,
@@ -129,19 +130,14 @@ export async function generateCards(fileId: string, title: string, pageCount: nu
   let cards = normalize(first.cards);
   let errors = validateCards(cards, pageCount);
   if (!errors.length) {
-    await shortenLongSentences(cards);
+    await shortenLongSentences(ai, cards);
     return cards;
   }
 
-  const fixed = await askJson({
+  const fixed = await ai.askJson({
     system: SYSTEM,
-    content: [
-      doc,
-      {
-        type: "text",
-        text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible.\n\n${JSON.stringify({ cards })}`,
-      },
-    ],
+    pdf,
+    text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible.\n\n${JSON.stringify({ cards })}`,
     schema: GeneratedDeck,
     effort: "medium",
     maxTokens: 64000,
@@ -149,6 +145,6 @@ export async function generateCards(fileId: string, title: string, pageCount: nu
   cards = normalize(fixed.cards);
   errors = validateCards(cards, pageCount);
   if (errors.length) throw new Error(`The cards did not pass the check two times: ${errors.slice(0, 3).join("; ")}`);
-  await shortenLongSentences(cards);
+  await shortenLongSentences(ai, cards);
   return cards;
 }

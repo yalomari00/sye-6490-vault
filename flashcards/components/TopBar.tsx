@@ -8,6 +8,9 @@ export default function TopBar({ email }: { email?: string | null }) {
       </Link>
       <form action="/auth/signout" method="post" className="row">
         {email && <span className="muted small">{email}</span>}
+        <Link href="/settings" className="btn">
+          Settings
+        </Link>
         <button className="btn">Sign out</button>
       </form>
     </header>

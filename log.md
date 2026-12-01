@@ -135,3 +135,8 @@ type: log
 - agent: claude-code
 - what: Added DELETE /api/decks/[id] (deletes the deck; cards, schedules, answers and appeals go by ON DELETE CASCADE; the PDF is removed from storage) and a "Delete deck" button with an STE confirm question on every deck. Tested locally: Cancel keeps the deck; two failed decks and one full deck deleted; their pages show 404; no storage errors.
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 03:00] decision | ai-flashcards | Each user brings their own API keys
+- agent: claude-code
+- what: Added a Settings page and user_settings table (migration 002, run in Supabase): users pick Claude, ChatGPT or Gemini and save their own Claude/ChatGPT/Gemini/Jev keys, tested then AES-256-GCM encrypted (APP_ENCRYPTION_KEY in .env.local and Vercel). New lib/ai/ clients for the 3 providers. Grading: Jev with the user's key, else the user's AI. Removed the owner's ANTHROPIC_API_KEY and TYPESAFE_API_KEY from Vercel (user approved). Tested with fake keys against all 4 real servers; real ChatGPT/Gemini card writing not tested (no keys).
+- pages: [[ai-flashcards]], [[2026-12-01-per-user-api-keys]], [[2026-11-30-flashcards-stack]]

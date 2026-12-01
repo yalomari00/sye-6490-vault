@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { gradeAnswer, GradingError } from "@/lib/grader";
+import { gradeAnswer } from "@/lib/grader";
+import { loadSettings, userAi } from "@/lib/settings";
+import { aiErrorMessage } from "@/lib/errors";
 import { nextState, type StoredState } from "@/lib/schedule";
 import type { CardRow } from "@/lib/types";
 
@@ -31,12 +33,14 @@ export async function POST(request: Request) {
     .eq("card_id", cardId)
     .maybeSingle<{ fsrs: StoredState }>();
 
+  const settings = await loadSettings(supabase, user.id);
+  const graders = { jevKey: settings.keys.typesafe, ai: userAi(settings) };
   let result;
   try {
-    result = await gradeAnswer(card, answer);
+    result = await gradeAnswer(graders, card, answer);
   } catch (e) {
     console.error("grading failed", e);
-    const message = e instanceof GradingError ? e.message : "Jev could not grade the answer. Try again.";
+    const message = aiErrorMessage(e, "The app could not grade the answer. Try again.");
     return NextResponse.json({ error: message }, { status: 502 });
   }
 
@@ -66,6 +70,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     reviewId: review.id,
     grade: result.grade,
+    grader: result.grader,
     confidence: result.confidence,
     feedback: result.feedback,
     met: result.met,
