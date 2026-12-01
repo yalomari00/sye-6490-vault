@@ -37,8 +37,8 @@ function NumberField({ label, hint, value, min, max, onChange }: { label: string
   return (
     <label>
       {label}
-      <input type="number" inputMode="numeric" min={min} max={max} step={1} value={Number.isNaN(value) ? "" : value} style={{ maxWidth: 140 }} onChange={(e) => onChange(e.target.valueAsNumber)} />
-      <span className="muted small" style={{ fontWeight: 400 }}>{hint}</span>
+      <input type="number" inputMode="numeric" min={min} max={max} step={1} value={Number.isNaN(value) ? "" : value} onChange={(e) => onChange(e.target.valueAsNumber)} />
+      <span className="hint">{hint}</span>
     </label>
   );
 }
@@ -104,16 +104,12 @@ export default function SettingsForm({
         <p className="muted small">This AI makes the cards from your PDF and writes the feedback on your answers.</p>
         <div className="stack" style={{ gap: 8 }}>
           {PROVIDER_CHOICES.map((p) => (
-            <label key={p.id} className="row" style={{ fontWeight: 500, flexWrap: "nowrap" }}>
-              <input
-                type="radio"
-                name="provider"
-                style={{ width: "auto" }}
-                checked={provider === p.id}
-                onChange={() => setProvider(p.id)}
-              />
-              {p.label}
-              {!hints[p.id] && <span className="muted small">(no key yet)</span>}
+            <label key={p.id} className="choice">
+              <input type="radio" name="provider" checked={provider === p.id} onChange={() => setProvider(p.id)} />
+              <span>
+                {p.label}
+                <span className="sub">{hints[p.id] ? `Key saved (ends in ${hints[p.id]})` : "No key yet"}</span>
+              </span>
             </label>
           ))}
         </div>
@@ -130,13 +126,14 @@ export default function SettingsForm({
           max={40}
           onChange={(n) => setPref("card_count", n)}
         />
-        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-          <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Level of detail</legend>
+        <fieldset>
+          <legend>Level of detail</legend>
           {DETAIL_CHOICES.map((d) => (
-            <label key={d.id} className="row" style={{ fontWeight: 500, flexWrap: "nowrap", alignItems: "flex-start" }}>
-              <input type="radio" name="detail" style={{ width: "auto", marginTop: 4 }} checked={prefs.card_detail === d.id} onChange={() => setPref("card_detail", d.id)} />
+            <label key={d.id} className="choice">
+              <input type="radio" name="detail" checked={prefs.card_detail === d.id} onChange={() => setPref("card_detail", d.id)} />
               <span>
-                {d.label} <span className="muted small" style={{ fontWeight: 400 }}>— {d.text}</span>
+                {d.label}
+                <span className="sub">{d.text}</span>
               </span>
             </label>
           ))}
@@ -176,7 +173,7 @@ export default function SettingsForm({
       <section className="panel stack">
         <h2>Your API keys</h2>
         {KEYS.map((k) => (
-          <div key={k.id} className="stack" style={{ gap: 6 }}>
+          <div key={k.id} className="stack" style={{ gap: 4 }}>
             <label>
               {k.label}
               <input
@@ -198,13 +195,13 @@ export default function SettingsForm({
                 </button>
               )}
             </div>
-            {results[k.id] && <p className={results[k.id]!.ok ? "note" : "error"}>{results[k.id]!.message}</p>}
+            {results[k.id] && <p className={results[k.id]!.ok ? "success" : "error"}>{results[k.id]!.message}</p>}
           </div>
         ))}
       </section>
 
       {error && <p className="error">{error}</p>}
-      <div className="row">
+      <div className="actions">
         <button className="btn primary" disabled={busy} onClick={() => save({ provider, set, prefs: prefsToSave })}>
           {busy ? "The app tests your keys. Please wait…" : "Save settings"}
         </button>

@@ -25,11 +25,9 @@ async function Settings() {
   return (
     <>
       <TopBar email={user.email} />
-      <p>
-        <Link href="/">← Your decks</Link>
-      </p>
+      <Link href="/" className="back">← Your decks</Link>
       <h1>Settings</h1>
-      <p className="muted">
+      <p className="lede">
         The app uses only your own API keys. You pay your AI company for what you use. The app encrypts each key before
         it saves the key. After you save a key, nobody can see it again. The page shows only its last 4 characters.
       </p>

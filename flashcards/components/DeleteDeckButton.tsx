@@ -24,7 +24,7 @@ export default function DeleteDeckButton({ deckId, title }: { deckId: string; ti
 
   return (
     <>
-      <button className="btn danger" onClick={remove} disabled={busy}>
+      <button className="btn ghost danger" onClick={remove} disabled={busy}>
         {busy ? "Please wait…" : "Delete deck"}
       </button>
       {error && <p className="error">{error}</p>}

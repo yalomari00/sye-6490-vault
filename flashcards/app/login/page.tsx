@@ -45,8 +45,14 @@ export default function LoginPage() {
 
   return (
     <main className="narrow">
-      <h1>AI Flashcards</h1>
-      <p className="muted">Upload a chapter. The AI makes the cards and grades your answers.</p>
+      <div className="stack" style={{ gap: 10 }}>
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true">F</span>
+          Flashcards
+        </span>
+        <h1>Study smarter, one card a day.</h1>
+        <p className="lede">Upload a chapter. The AI makes the cards and grades your answers.</p>
+      </div>
       <form className="panel stack" onSubmit={submit}>
         <h2>{mode === "signin" ? "Sign in" : "Make an account"}</h2>
         <label>
@@ -65,7 +71,7 @@ export default function LoginPage() {
           />
         </label>
         {message && <p className={message.kind === "error" ? "error" : "note"}>{message.text}</p>}
-        <div className="row">
+        <div className="actions">
           <button className="btn primary" disabled={busy}>
             {mode === "signin" ? "Sign in" : "Make account"}
           </button>

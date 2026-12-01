@@ -30,13 +30,12 @@ async function Cards({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <TopBar email={user.email} />
-      <p>
-        <Link href="/">← Your decks</Link>
-      </p>
-      <h1>Check the cards: {deck.title}</h1>
-      <p className="muted">
-        Read each card. Then approve, change or delete it. You study only the approved cards.
-      </p>
+      <Link href="/" className="back">← Your decks</Link>
+      <div className="stack" style={{ gap: 8 }}>
+        <span className="tag">{deck.title}</span>
+        <h1>Check the cards</h1>
+        <p className="lede">Read each card. Then approve, change or delete it. You study only the approved cards.</p>
+      </div>
       {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
       {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Reload this page in one minute.</p>}
       <CardsEditor deckId={deck.id} initialCards={cards ?? []} />

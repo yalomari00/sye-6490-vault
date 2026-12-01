@@ -37,11 +37,16 @@ export default function CardsEditor({ deckId, initialCards }: { deckId: string; 
 
   return (
     <>
-      <div className="panel spread">
-        <span>
-          <b>{approved}</b> approved · <b>{drafts}</b> to check
-        </span>
-        <div className="row">
+      <div className="panel stack">
+        <div className="stats">
+          <span className="stat">
+            <b>{approved}</b> approved
+          </span>
+          <span className="stat">
+            <b>{drafts}</b> to check
+          </span>
+        </div>
+        <div className="actions pair">
           {drafts > 0 && (
             <button className="btn" onClick={approveAll} disabled={busy}>
               Approve all {drafts}
@@ -111,16 +116,15 @@ function CardItem({
           Topic
           <input value={draft.topic} maxLength={60} onChange={(e) => setDraft({ ...draft, topic: e.target.value })} />
         </label>
-        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>
-            Rubric: what a full answer must say (3 = most important)
+        <fieldset>
+          <legend>
+            Rubric: what a full answer must say <span className="hint">(3 = most important)</span>
           </legend>
           {draft.rubric.map((p, i) => (
-            <div key={i} className="row" style={{ flexWrap: "nowrap" }}>
-              <input aria-label={`Point ${i + 1}`} value={p.text} onChange={(e) => setPoint(i, { text: e.target.value })} />
+            <div key={i} className="rubric-row">
+              <textarea className="rubric-text" rows={2} aria-label={`Point ${i + 1}`} value={p.text} onChange={(e) => setPoint(i, { text: e.target.value })} />
               <select
                 aria-label={`Weight of point ${i + 1}`}
-                style={{ width: 70 }}
                 value={p.weight}
                 onChange={(e) => setPoint(i, { weight: Number(e.target.value) })}
               >
@@ -130,7 +134,7 @@ function CardItem({
               </select>
               <button
                 type="button"
-                className="btn danger"
+                className="btn ghost danger"
                 aria-label={`Remove point ${i + 1}`}
                 disabled={draft.rubric.length <= 1}
                 onClick={() => setDraft({ ...draft, rubric: draft.rubric.filter((_, j) => j !== i) })}
@@ -155,7 +159,7 @@ function CardItem({
           <textarea value={draft.model_answer} onChange={(e) => setDraft({ ...draft, model_answer: e.target.value })} />
         </label>
         {error && <p className="error">{error}</p>}
-        <div className="row">
+        <div className="actions pair">
           <button
             className="btn primary"
             disabled={busy}
@@ -178,16 +182,16 @@ function CardItem({
           <span className="tag">{card.topic}</span>
           {card.source_page && <span className="muted small">page {card.source_page}</span>}
         </span>
-        <span className={`small ${card.status === "approved" ? "" : "muted"}`}>
+        <span className={card.status === "approved" ? "status-ok" : "muted small"}>
           {card.status === "approved" ? "✓ Approved" : "Not approved"}
         </span>
       </div>
-      <h3>
-        {n}. {card.question}
-      </h3>
+      <p className="question" style={{ fontSize: 21 }}>
+        <span className="muted">{n}.</span> {card.question}
+      </p>
       <div>
         <p className="small muted">A full answer says:</p>
-        <ul className="small" style={{ margin: "4px 0 0", paddingLeft: 20 }}>
+        <ul className="rubric-list">
           {card.rubric.map((p) => (
             <li key={p.id}>
               {p.text} <span className="muted">({p.weight})</span>
@@ -195,13 +199,13 @@ function CardItem({
           ))}
         </ul>
       </div>
-      <p className="small">
+      <p style={{ fontSize: 15 }}>
         <span className="muted">Model answer: </span>
         {card.model_answer}
       </p>
-      {card.source_quote && <p className="quote small">“{card.source_quote}”</p>}
+      {card.source_quote && <p className="quote">“{card.source_quote}”</p>}
       {error && <p className="error">{error}</p>}
-      <div className="row">
+      <div className="actions">
         {card.status === "draft" && (
           <button className="btn primary" disabled={busy} onClick={() => run({ status: "approved" })}>
             Approve
@@ -222,7 +226,7 @@ function CardItem({
           Change
         </button>
         <button
-          className="btn danger"
+          className="btn ghost danger"
           disabled={busy}
           onClick={() => {
             if (confirm("Delete this card?")) run({ status: "deleted" }, onDeleted);

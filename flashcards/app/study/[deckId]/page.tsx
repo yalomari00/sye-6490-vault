@@ -44,10 +44,11 @@ async function Study({ params }: { params: Promise<{ deckId: string }> }) {
   return (
     <>
       <TopBar email={user.email} />
-      <p>
-        <Link href="/">← Your decks</Link>
-      </p>
-      <h1>Study: {deck.title}</h1>
+      <Link href="/" className="back">← Your decks</Link>
+      <div className="stack" style={{ gap: 8 }}>
+        <span className="tag">Study</span>
+        <h1>{deck.title}</h1>
+      </div>
       <p className="muted small">
         Today: {plural(reviewsToday, "review")} and {plural(newToday, "new card")}. Your daily limits for each deck
         are {plural(settings.reviews_per_day, "review")} and {plural(settings.new_per_day, "new card")}.{" "}

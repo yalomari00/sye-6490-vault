@@ -145,3 +145,8 @@ type: log
 - agent: claude-code
 - what: Settings page now has number of cards (5-40), level of detail (basic/standard/detailed) for new decks, and new cards / reviews per day for each deck, reset at midnight in the user's time zone. Migration 003 run in Supabase. Tested locally: settings persist, limits shape the home and study pages (e.g. 3 reviews + 5 new minus today's answers = "Card 1 of 3"), limit message, out-of-range refused. Card count/detail not tested with a real AI (no key).
 - pages: [[ai-flashcards]]
+
+## [2026-12-01 04:30] log | ai-flashcards | Mobile-friendly redesign
+- agent: claude-code
+- what: New look in the style of a calm finance app (warm off-white, black ink, Fraunces serif headings with DM Sans, pill buttons, soft cards; dark mode too). Phone first: full-width buttons, 44 px touch targets, 16 px inputs (no iPhone zoom), safe areas, compact top bar, option cards in Settings, rubric editor that wraps. Fixed study texts that said "Jev" when the user's own AI grades. Checked at 375 px (light and dark) and desktop: no sideways scrolling.
+- pages: [[ai-flashcards]]

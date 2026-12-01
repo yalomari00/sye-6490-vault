@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { countPages } from "@/lib/pdf";
+import TopBar from "@/components/TopBar";
 
 const MAX_MB = 50;
 
@@ -67,10 +68,12 @@ export default function NewDeckPage() {
   const busy = step !== "idle";
   return (
     <main>
-      <p>
-        <Link href="/">← Your decks</Link>
-      </p>
-      <h1>New deck from a PDF</h1>
+      <TopBar />
+      <Link href="/" className="back">← Your decks</Link>
+      <div className="stack" style={{ gap: 8 }}>
+        <h1>New deck</h1>
+        <p className="lede">Choose a chapter PDF. The AI reads it and makes the cards. You check them before you study.</p>
+      </div>
       <form className="panel stack" onSubmit={submit}>
         <label>
           Chapter PDF (up to {MAX_MB} MB)
@@ -87,7 +90,7 @@ export default function NewDeckPage() {
             The AI reads the chapter and writes the cards. This takes 1 to 4 minutes. Keep this page open. ({seconds} s)
           </p>
         )}
-        <div className="row">
+        <div className="actions">
           <button className="btn primary" disabled={!file || busy}>
             Make the cards
           </button>

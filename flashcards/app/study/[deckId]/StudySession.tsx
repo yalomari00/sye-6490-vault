@@ -71,7 +71,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
           {count("again")} again.
         </p>
         <p className="muted small">The app shows each card again when it is due. It shows the cards with the grade &quot;Again&quot; first.</p>
-        <div className="row">
+        <div className="actions">
           <Link className="btn primary" href="/">
             Go to your decks
           </Link>
@@ -103,7 +103,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
 
   return (
     <div className="stack">
-      <div className="stack" style={{ gap: 6 }}>
+      <div className="progress">
         <div className="spread small muted">
           <span>
             Card {i + 1} of {cards.length}
@@ -116,7 +116,7 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
       </div>
 
       <section className="panel stack">
-        <h2>{card.question}</h2>
+        <p className="question">{card.question}</p>
         <label>
           Your answer
           <textarea
@@ -131,11 +131,11 @@ export default function StudySession({ cards, pdfUrl }: { cards: StudyCard[]; pd
         </label>
         {error && <p className="error">{error}</p>}
         {!result && (
-          <div className="row">
+          <div className="actions">
             <button className="btn primary" disabled={!answer.trim() || busy} onClick={check}>
-              {busy ? "Jev grades your answer…" : "Check my answer"}
+              {busy ? "The app grades your answer…" : "Check my answer"}
             </button>
-            <span className="muted small">Ctrl/⌘ + Enter</span>
+            <span className="kbd-hint">Ctrl/⌘ + Enter</span>
           </div>
         )}
       </section>
@@ -213,31 +213,31 @@ function ResultPanel({
 
   return (
     <section className="panel stack" aria-live="polite">
-      <div className="spread">
-        <span className="row">
+      <div className="stack" style={{ gap: 8 }}>
+        <div className="spread">
           <span className={`grade ${grade}`}>{LABEL[grade]}</span>
-          <span className="muted small">
-            Grade by {GRADER_LABEL[result.grader]} · confidence {Math.round(result.confidence * 100)}%
-          </span>
+          <span className="muted small">Next review {whenDue(nextDue)}</span>
+        </div>
+        <span className="muted small">
+          Grade by {GRADER_LABEL[result.grader]} · confidence {Math.round(result.confidence * 100)}%
         </span>
-        <span className="muted small">Next review {whenDue(nextDue)}</span>
       </div>
 
       <p>{result.feedback}</p>
       <Points met={shown.met} missed={shown.missed} />
 
       <details>
-        <summary className="small">Model answer</summary>
-        <p className="small" style={{ marginTop: 8 }}>
+        <summary>Model answer</summary>
+        <p style={{ marginTop: 8, fontSize: 15 }}>
           {result.modelAnswer}
         </p>
       </details>
 
       {(result.sourceQuote || result.sourcePage) && (
         <div className="stack" style={{ gap: 8 }}>
-          {result.sourceQuote && <p className="quote small">“{result.sourceQuote}”</p>}
+          {result.sourceQuote && <p className="quote">“{result.sourceQuote}”</p>}
           {result.sourcePage && pdfUrl && (
-            <div>
+            <div className="actions">
               <button className="btn" onClick={() => setShowPage(!showPage)}>
                 {showPage ? "Hide" : "Show"} page {result.sourcePage} of the chapter
               </button>
@@ -248,12 +248,12 @@ function ResultPanel({
       )}
 
       {appeal && (
-        <div className={appeal.decision === "changed" ? "note" : "panel"} style={{ boxShadow: "none" }}>
+        <div className={appeal.decision === "changed" ? "success" : "note"}>
           <p>
             <b>
               {appeal.decision === "changed"
-                ? `Jev changed the grade from ${LABEL[appeal.oldGrade]} to ${LABEL[appeal.newGrade]}.`
-                : `Jev kept the grade ${LABEL[appeal.newGrade]}.`}
+                ? `The grader changed the grade from ${LABEL[appeal.oldGrade]} to ${LABEL[appeal.newGrade]}.`
+                : `The grader kept the grade ${LABEL[appeal.newGrade]}.`}
             </b>{" "}
             {appeal.explanation}
           </p>
@@ -278,9 +278,9 @@ function ResultPanel({
             />
           </label>
           {error && <p className="error">{error}</p>}
-          <div className="row">
+          <div className="actions pair">
             <button className="btn" disabled={reason.trim().length < 5 || busy} onClick={sendAppeal}>
-              {busy ? "Jev checks your answer again…" : "Send appeal"}
+              {busy ? "The app checks your answer again…" : "Send appeal"}
             </button>
             <button className="btn link" disabled={busy} onClick={() => setAppealOpen(false)}>
               Cancel
@@ -289,7 +289,7 @@ function ResultPanel({
         </div>
       )}
 
-      <div className="row">
+      <div className="actions">
         <button className="btn primary" disabled={busy} onClick={onNext}>
           {last ? "Finish" : "Next card"}
         </button>
