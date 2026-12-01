@@ -10,6 +10,7 @@ import {
   isChoice,
   isRight,
   postJson,
+  type ChapterFile,
   type Result,
   type StudyCard,
 } from "@/app/study/[deckId]/StudySession";
@@ -66,12 +67,12 @@ export default function BossBattle({
   deckId,
   cards,
   answered,
-  pdfUrl,
+  source,
 }: {
   deckId: string;
   cards: StudyCard[];
   answered: number;
-  pdfUrl: string | null;
+  source: ChapterFile | null;
 }) {
   const maxHp = cards.length;
   const [phase, setPhase] = useState<Phase>("intro");
@@ -321,7 +322,7 @@ export default function BossBattle({
           card={card}
           typed={answer}
           confidence={confidence ?? 1}
-          pdfUrl={pdfUrl}
+          source={source}
           last={hp === 0 || lives === 0}
           nextLabel={hp === 0 || lives === 0 ? "See the result" : "Next attack"}
           onNext={next}

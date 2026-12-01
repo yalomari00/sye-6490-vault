@@ -5,13 +5,15 @@ import { generateCards } from "@/lib/cards";
 import { loadSettings, userAi } from "@/lib/settings";
 import { aiErrorMessage } from "@/lib/errors";
 import { PROVIDER_LABEL } from "@/lib/ai";
+import { splitParts } from "@/lib/parts";
 
 export const maxDuration = 300;
 
 const Body = z.object({
   title: z.string().trim().min(1).max(120),
   pdfPath: z.string().min(1),
-  pageCount: z.number().int().min(1).max(600),
+  pageCount: z.number().int().min(1).max(2000),
+  sourceType: z.enum(["pdf", "text"]).default("pdf"),
 });
 
 export async function POST(request: NextRequest) {
@@ -20,8 +22,11 @@ export async function POST(request: NextRequest) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Give a title, a PDF file and the page count." }, { status: 400 });
-  const { title, pdfPath, pageCount } = parsed.data;
+  const { title, pdfPath, sourceType } = parsed.data;
+  let { pageCount } = parsed.data;
   if (!pdfPath.startsWith(`${user.id}/`)) return NextResponse.json({ error: "That file is not yours." }, { status: 403 });
+  if (!pdfPath.endsWith(sourceType === "pdf" ? ".pdf" : ".txt")) return NextResponse.json({ error: "The file type is not correct." }, { status: 400 });
+  if (sourceType === "pdf" && pageCount > 600) return NextResponse.json({ error: "The PDF has too many pages." }, { status: 400 });
 
   const settings = await loadSettings(supabase, user.id);
   const ai = userAi(settings);
@@ -35,15 +40,28 @@ export async function POST(request: NextRequest) {
 
   const { data: deck, error } = await supabase
     .from("decks")
-    .insert({ title, pdf_path: pdfPath, page_count: pageCount })
+    .insert({ title, pdf_path: pdfPath, page_count: pageCount, source_type: sourceType })
     .select("id")
     .single();
   if (error || !deck) return NextResponse.json({ error: "The app could not save the deck." }, { status: 500 });
 
   try {
-    const { data: pdf, error: dlError } = await supabase.storage.from("pdfs").download(pdfPath);
-    if (dlError || !pdf) throw new Error("The app could not read the PDF.");
-    const cards = await generateCards(ai, await pdf.arrayBuffer(), title, pageCount, {
+    const { data: file, error: dlError } = await supabase.storage.from("pdfs").download(pdfPath);
+    if (dlError || !file) throw new Error("The app could not read the file.");
+    // The server splits the text again, so the part numbers do not depend on what the browser sent.
+    let source: { pdf: ArrayBuffer } | { parts: string[] };
+    if (sourceType === "text") {
+      const parts = splitParts(await file.text());
+      if (!parts.length) throw new Error("The file has no text.");
+      if (parts.length !== pageCount) {
+        pageCount = parts.length;
+        await supabase.from("decks").update({ page_count: pageCount }).eq("id", deck.id);
+      }
+      source = { parts };
+    } else {
+      source = { pdf: await file.arrayBuffer() };
+    }
+    const cards = await generateCards(ai, source, title, pageCount, {
       count: settings.prefs.card_count,
       detail: settings.prefs.card_detail,
       mix: settings.prefs.question_mix,

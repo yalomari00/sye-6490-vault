@@ -37,8 +37,9 @@ export type CardRow = {
 export type DeckRow = {
   id: string;
   title: string;
-  pdf_path: string;
-  page_count: number;
+  pdf_path: string; // the chapter file in storage: a PDF, or a .txt for text sources
+  page_count: number; // PDF pages, or text parts (lib/parts.ts)
+  source_type: "pdf" | "text";
   status: "generating" | "ready" | "failed";
   error: string | null;
   created_at: string;

@@ -43,7 +43,7 @@ async function Study({
   ]);
   if (!deck) notFound();
   const { data: signed } = await supabase.storage.from("pdfs").createSignedUrl(deck.pdf_path, 3600);
-  const pdfUrl = signed?.signedUrl ?? null;
+  const source = signed?.signedUrl ? { url: signed.signedUrl, type: deck.source_type } : null;
 
   const header = (label: string) => (
     <>
@@ -69,11 +69,11 @@ async function Study({
         initialDone={active.session.done}
         initialDrafts={active.session.drafts}
         initialPosition={active.session.position}
-        pdfUrl={pdfUrl}
+        source={source}
         deckId={deck.id}
       />
     ) : (
-      <StudySession key="new" sessionId={null} mode={mode} cards={cards} pdfUrl={pdfUrl} deckId={deck.id} />
+      <StudySession key="new" sessionId={null} mode={mode} cards={cards} source={source} deckId={deck.id} />
     );
   const resumed = active && (
     <p className="note">

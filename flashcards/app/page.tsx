@@ -44,13 +44,13 @@ async function Decks() {
       )}
       <div className="actions">
         <Link href="/decks/new" className="btn primary">
-          New deck from a PDF
+          New deck from a file
         </Link>
       </div>
       {!decks?.length && (
         <section className="panel empty">
           <h2>No decks yet</h2>
-          <p className="muted">Upload a chapter PDF. The AI will make the cards for you.</p>
+          <p className="muted">Upload a chapter: PDF, DOCX, TXT or MD. The AI makes the cards for you.</p>
         </section>
       )}
       {decks?.map((deck) => {
@@ -63,7 +63,9 @@ async function Decks() {
           <section key={deck.id} className="panel deck">
             <div className="deck-head">
               <h2>{deck.title}</h2>
-              <span className="tag">{deck.page_count} pages</span>
+              <span className="tag">
+                {deck.page_count} {deck.source_type === "text" ? (deck.page_count === 1 ? "part" : "parts") : deck.page_count === 1 ? "page" : "pages"}
+              </span>
             </div>
             {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Please wait.</p>}
             {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}

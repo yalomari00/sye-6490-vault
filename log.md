@@ -170,3 +170,8 @@ type: log
 - agent: claude-code
 - what: With a Jev key, quick answers (true/false, multiple choice, select all, fill in the blank) are now graded by Jev too (lib/jev.ts jevJudgeQuick; answer key in the state, yes/no questions, per-option for select all). Without a Jev key, code still checks quick answers. Settings text updated. Tested with fake Jev replies and on localhost without a Jev key; not tested with a real Jev key.
 - pages: [[ai-flashcards]], [[2026-12-01-per-user-api-keys]]
+
+## [2026-12-01 18:50] log | ai-flashcards | Chapter files: DOCX, TXT, MD
+- agent: claude-code
+- what: New decks accept DOCX, TXT and MD as well as PDF. The browser reads the text and uploads a .txt; the text is split into ~350-word parts that work like pages (cards cite the part, the study page shows it). Migration 006 run in Supabase (decks.source_type, bucket allows text/plain). Tested with unit checks, a fake AI and on localhost; not tested with a real AI key. Test guide step 2 updated.
+- pages: [[ai-flashcards]]

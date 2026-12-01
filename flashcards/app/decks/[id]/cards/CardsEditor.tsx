@@ -21,7 +21,15 @@ async function patchCard(id: string, body: object): Promise<CardRow> {
   return json.card;
 }
 
-export default function CardsEditor({ deckId, initialCards }: { deckId: string; initialCards: CardRow[] }) {
+export default function CardsEditor({
+  deckId,
+  initialCards,
+  unit = "page",
+}: {
+  deckId: string;
+  initialCards: CardRow[];
+  unit?: "page" | "part";
+}) {
   const [cards, setCards] = useState(initialCards);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +77,7 @@ export default function CardsEditor({ deckId, initialCards }: { deckId: string; 
           key={card.id}
           n={i + 1}
           card={card}
+          unit={unit}
           onSaved={replace}
           onDeleted={() => setCards((cs) => cs.filter((c) => c.id !== card.id))}
         />
@@ -107,11 +116,13 @@ function payloadOf(kind: CardKind, d: Draft) {
 function CardItem({
   n,
   card,
+  unit,
   onSaved,
   onDeleted,
 }: {
   n: number;
   card: CardRow;
+  unit: "page" | "part";
   onSaved: (c: CardRow) => void;
   onDeleted: () => void;
 }) {
@@ -294,7 +305,9 @@ function CardItem({
         <span className="row">
           <span className="tag">{KIND_LABEL[card.kind]}</span>
           <span className="tag">{card.topic}</span>
-          {card.source_page && <span className="muted small">page {card.source_page}</span>}
+          {card.source_page && <span className="muted small">
+              {unit} {card.source_page}
+            </span>}
         </span>
         <span className={card.status === "approved" ? "status-ok" : "muted small"}>
           {card.status === "approved" ? "✓ Approved" : "Not approved"}

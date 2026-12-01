@@ -66,7 +66,8 @@ Notes:
 
 | Path | What it does |
 |---|---|
-| `app/decks/new/` | Upload a PDF. The browser sends it straight to Supabase Storage. |
+| `app/decks/new/`, `lib/source-file.ts` | Upload a chapter: PDF, DOCX, TXT or MD. The browser sends it straight to Supabase Storage (a PDF as is; other files as the plain text it reads from them). |
+| `lib/parts.ts`, `components/SourcePart.tsx` | Text chapters are split into numbered parts of about 350 words; a part works like a PDF page. |
 | `app/api/decks/route.ts` | Sends the PDF to the user's AI and saves the cards as drafts. |
 | `app/decks/[id]/cards/` | Check the cards: approve, change, delete. |
 | `app/study/[deckId]/` | Study: answer, grade, feedback, chapter page, appeal. The cards are a carousel that saves progress. |
@@ -145,3 +146,10 @@ A right quick answer is Good, or Easy when the learner chose "Very sure". The sh
 ## Manual testing
 
 See [testing/README.md](testing/README.md). Reports go in `testing/results/` (copy `_TEMPLATE.md`).
+
+## Chapter files: PDF, DOCX, TXT, MD
+
+- **PDF** goes to the AI as a file. Cards point to a page (`source_page`), and the study page shows that page (pdf.js).
+- **DOCX, TXT and MD**: the browser reads the text (DOCX with `mammoth`), checks it (at least 50 words, at most 600,000 characters) and uploads it as a `.txt` file to the same storage bucket. `decks.source_type` is `text` (migration 006).
+- The text is split into numbered parts of about 350 words (`splitParts` in `lib/parts.ts`; the browser and the server use the same function). The AI gets the text with "[Part 1]", "[Part 2]" … markers and uses the part number as `source_page`. The study page shows **Show part N of the chapter**, with the text of that part.
+- Pictures and tables in a DOCX are not read. For a scan or a file with many pictures, use PDF.

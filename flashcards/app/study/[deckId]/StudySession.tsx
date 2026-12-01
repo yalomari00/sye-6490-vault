@@ -3,9 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PdfPage from "@/components/PdfPage";
+import SourcePart from "@/components/SourcePart";
 import SpeakButton from "@/components/SpeakButton";
 import type { Draft, SessionMode } from "@/lib/sessions";
 import { KIND_LABEL, type CardKind, type GradeName, type RubricPoint } from "@/lib/types";
+
+// The chapter file: a PDF, or the plain text of a TXT, MD or DOCX file (shown in numbered parts).
+export type ChapterFile = { url: string; type: "pdf" | "text" };
 
 export type StudyCard = { id: string; kind: CardKind; question: string; options: string[]; topic: string; source_page: number | null };
 
@@ -112,7 +116,7 @@ export default function StudySession({
   initialDone = {},
   initialDrafts = {},
   initialPosition = 0,
-  pdfUrl,
+  source,
   deckId,
 }: {
   sessionId: string | null;
@@ -121,7 +125,7 @@ export default function StudySession({
   initialDone?: Record<string, GradeName>;
   initialDrafts?: Record<string, Draft>;
   initialPosition?: number;
-  pdfUrl: string | null;
+  source: ChapterFile | null;
   deckId: string;
 }) {
   const firstOpen = () => {
@@ -372,7 +376,7 @@ export default function StudySession({
             card={card}
             typed={here.answer}
             confidence={here.confidence}
-            pdfUrl={pdfUrl}
+            source={source}
             last={allDone}
             onNext={() => (allDone ? setShowSummary(true) : nextOpen())}
             onAppealed={(g) => setDone((d) => ({ ...d, [card.id]: g }))}
@@ -511,7 +515,7 @@ export function ResultPanel({
   card,
   typed,
   confidence,
-  pdfUrl,
+  source,
   last,
   nextLabel,
   onNext,
@@ -521,7 +525,7 @@ export function ResultPanel({
   card: StudyCard;
   typed: string;
   confidence: number;
-  pdfUrl: string | null;
+  source: ChapterFile | null;
   last: boolean;
   nextLabel?: string;
   onNext: () => void;
@@ -606,14 +610,21 @@ export function ResultPanel({
       {(result.sourceQuote || result.sourcePage) && (
         <div className="stack" style={{ gap: 8 }}>
           {result.sourceQuote && <p className="quote">“{result.sourceQuote}”</p>}
-          {result.sourcePage && pdfUrl && (
+          {result.sourcePage && source && (
             <div className="actions">
               <button className="btn" onClick={() => setShowPage(!showPage)}>
-                {showPage ? "Hide" : "Show"} page {result.sourcePage} of the chapter
+                {showPage ? "Hide" : "Show"} {source.type === "pdf" ? "page" : "part"} {result.sourcePage} of the chapter
               </button>
             </div>
           )}
-          {showPage && result.sourcePage && pdfUrl && <PdfPage url={pdfUrl} page={result.sourcePage} />}
+          {showPage &&
+            result.sourcePage &&
+            source &&
+            (source.type === "pdf" ? (
+              <PdfPage url={source.url} page={result.sourcePage} />
+            ) : (
+              <SourcePart url={source.url} part={result.sourcePage} />
+            ))}
         </div>
       )}
 

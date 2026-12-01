@@ -38,7 +38,7 @@ async function Cards({ params }: { params: Promise<{ id: string }> }) {
       </div>
       {deck.status === "failed" && <p className="error">The AI could not make the cards: {deck.error}</p>}
       {deck.status === "generating" && <p className="note busy">The AI makes the cards now. Reload this page in one minute.</p>}
-      <CardsEditor deckId={deck.id} initialCards={cards ?? []} />
+      <CardsEditor deckId={deck.id} initialCards={cards ?? []} unit={deck.source_type === "text" ? "part" : "page"} />
     </>
   );
 }

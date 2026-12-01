@@ -56,7 +56,7 @@ async function Boss({ params }: { params: Promise<{ id: string }> }) {
           // The correct answers stay on the server.
           cards={cards.map(({ id, kind, question, options, topic, source_page }) => ({ id, kind, question, options, topic, source_page }))}
           answered={answered}
-          pdfUrl={signed?.signedUrl ?? null}
+          source={signed?.signedUrl ? { url: signed.signedUrl, type: deck.source_type } : null}
         />
       ) : (
         <p className="panel">

@@ -9,14 +9,14 @@ App: https://ai-flashcards-umber.vercel.app
 
 1. Make an account in the app (email and password).
 2. Get one API key: Claude, ChatGPT or Gemini. (A Jev key is optional.)
-3. Get a short chapter PDF (10 to 30 pages). A short PDF costs less.
+3. Get a short chapter file (10 to 30 pages): PDF, Word (DOCX), TXT or MD. A short file costs less.
 
 ## Tests
 
 | # | Do this | Expected result |
 |---|---|---|
 | 1 | Open **Settings**. Choose your AI. Add your API key. Select **Save settings**. | The app says: "The key works." |
-| 2 | Select **New deck from a PDF**. Upload your PDF. | After 1 to 3 minutes, the deck shows cards to check. |
+| 2 | Select **New deck from a file**. Upload your file. Try one PDF and one DOCX, TXT or MD file. | After 1 to 3 minutes, the deck shows cards to check. |
 | 3 | Select **Check … new cards**. Edit 1 card. Delete 1 card. Select **Approve all**. | Your changes stay. The deck shows the approved cards. |
 | 4 | Select **Study**. Answer 1 written card and 2 quick cards (true/false, multiple choice). | Each answer gets a grade and a short explanation. **Show page … of the chapter** shows the chapter page. |
 | 5 | Give a bad answer to a written card. Select **I think this grade is wrong** and give a reason. | The app shows a decision and the reason for it. |

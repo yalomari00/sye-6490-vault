@@ -84,15 +84,15 @@ function systemPrompt({ count, detail, mix }: CardOptions) {
   return `You write study flashcards from one chapter of a textbook, attached as a PDF.
 
 Rules for every card:
-- Use only facts in the PDF. Don't invent facts, numbers, names or examples.
+- Use only facts in the chapter. Don't invent facts, numbers, names or examples.
 - Ignore page headers, footers and watermarks. Never copy names, email addresses or ID numbers printed in the margins or watermarks into a card.
 - Ignore built-in quiz widgets and their hints; write your own questions.
 - Make ${count} cards in total: ${plan}. Spread each format over the whole chapter, in the order the chapter teaches it.
 - ${d.focus}
 - One idea per card. No two cards that test the same thing.
 - topic: a short label (2-5 words) for the part of the chapter the card comes from. Cards from the same part share the same label. Use 3-10 topics in total.
-- source_page: the PDF page number (the first page is 1) where the answer is taught.
-- source_quote: a short exact quote (at most 30 words) from that page that supports the answer.
+- source_page: the PDF page number (the first page is 1) where the answer is taught. When the chapter is text in numbered parts ("[Part 3]"), use the part number.
+- source_quote: a short exact quote (at most 30 words) from that page or part that supports the answer.
 - Fields that a format does not use must be empty: "" for text, [] for lists.
 
 Formats:
@@ -230,19 +230,29 @@ async function shortenLongSentences(ai: AiClient, cards: NewCard[]) {
   }
 }
 
+// The chapter is a PDF (sent as a file) or text split into numbered parts (sent in the message).
+export type ChapterSource = { pdf: ArrayBuffer } | { parts: string[] };
+
+const partsText = (parts: string[]) => parts.map((p, i) => `[Part ${i + 1}]\n${p}`).join("\n\n");
+
 export async function generateCards(
   ai: AiClient,
-  pdfBytes: ArrayBuffer,
+  source: ChapterSource,
   title: string,
   pageCount: number,
   options: CardOptions,
 ): Promise<NewCard[]> {
   const SYSTEM = systemPrompt(options);
-  const pdf = await ai.uploadPdf(pdfBytes, title);
+  const pdf = "pdf" in source ? await ai.uploadPdf(source.pdf, title) : undefined;
+  // For text, the chapter goes with each request, because there is no uploaded file to point to.
+  const chapter =
+    "parts" in source
+      ? `\n\nThe chapter is plain text in ${pageCount} numbered parts. Use the part number as source_page.\n\nCHAPTER:\n<<<\n${partsText(source.parts)}\n>>>`
+      : "";
   const first = await ai.askJson({
     system: SYSTEM,
     pdf,
-    text: `Write the flashcards for this chapter ("${title}", ${pageCount} pages).`,
+    text: `Write the flashcards for this chapter ("${title}", ${pageCount} ${pdf ? "pages" : "parts"}).${chapter}`,
     schema: GeneratedDeck,
     effort: "high",
     maxTokens: 64000,
@@ -257,7 +267,7 @@ export async function generateCards(
   const fixed = await ai.askJson({
     system: SYSTEM,
     pdf,
-    text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible.\n\n${JSON.stringify({ cards })}`,
+    text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible.\n\n${JSON.stringify({ cards })}${chapter}`,
     schema: GeneratedDeck,
     effort: "medium",
     maxTokens: 64000,

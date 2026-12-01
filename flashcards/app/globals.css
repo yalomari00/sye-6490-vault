@@ -390,3 +390,8 @@ canvas.pdf-page { width: 100%; height: auto; border: 1px solid var(--line); bord
 @keyframes shake { 20%, 60% { transform: translateX(-6px) rotate(-6deg); } 40%, 80% { transform: translateX(6px) rotate(6deg); } }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .boss-face.hit, .boss-face.defeated { animation: none; } }
+
+/* One part of a text chapter (TXT, MD, DOCX), shown under the feedback. */
+.source-part { max-height: 50dvh; overflow-y: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); font: 16px/1.6 var(--serif); white-space: pre-wrap; }
+.source-part p { margin: 0 0 12px; }
+.source-part p:last-child { margin-bottom: 0; }
