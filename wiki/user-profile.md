@@ -12,7 +12,7 @@ aliases: [me, user]
 > updates it when the user reveals something new (rule R5 in [[AGENTS]]). No secrets.
 
 ## Basics
-- Taking a systems engineering course (a 6000-level SYE course, so likely graduate), Spring 2026: [[sye-6490]]. The readings are on [[zybooks]]; the zyBooks course ID suggests Wayne State, instructor Rapp, but that isn't confirmed.
+- Taking a systems engineering course (a 6000-level SYE course, so likely graduate), Spring 2026: [[sye-6490]]. The readings are on [[zybooks]]; the zyBooks course ID suggests Wayne State, instructor Rapp. > Updated 2026-12-09: a group member's [[sye6490-study-hub]] backup names the course `WAYNESYE6490RappWinter2025` (Wayne State), which supports this.
 
 ## Working preferences
 - Has several agent vaults in `Documents/`: AgentVault (main), AgentVault2 (a copy) and AgentVault3. AgentVault3 was created 2026-11-17 as an empty copy of AgentVault's structure, then seeded with course readings dropped into `raw/docs/`.

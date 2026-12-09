@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-30
+updated: 2026-12-09
 ---
 # Agent Vault — Index
 
@@ -10,6 +10,7 @@ updated: 2026-11-30
 ## Projects
 - [[sye-6490]] — Spring 2026 systems engineering course (zyBooks); hub for notes on all 23 chapters, with OCR text of the Spring 2026 prints C1–C23 (active)
 - [[ai-flashcards]] — AI-graded flashcards with spaced repetition in `flashcards/` (Next.js + Supabase + Vercel); Phases 1–3 done, classmates' manual UI test next (active)
+- [[agile-study]] — group SEP (2026-11-30) for AGILE-STUDY: Obsidian + Gemini + Python study loop with mastery gating; a different design from ai-flashcards (active)
 
 ## Decisions
 - [[2026-11-30-flashcards-stack]] — flashcards: own website, Next.js + Supabase + Vercel, Claude cards, Jev grading (active)
@@ -64,10 +65,11 @@ updated: 2026-11-30
 
 ## Tools
 - [[study-buddy]] — gamified chapter lessons and quizzes with reviews on what you missed: claude.ai web page where Claude writes lessons on demand, plus the `/study-buddy` skill and local player (active)
+- [[sye6490-study-hub]] — single-file HTML study app (v5 backup zip): 136 slides, 115 confidence-weighted quiz questions, weak-area re-quiz (active)
 - [[zybooks]] — course textbook platform; print view; image-only vs watermarked text prints (active)
 
 ## People
-_none yet_
+- [[wwm89575-star]] — GitHub collaborator; uploaded the group SEP and study hub backup 2026-12-09 (active)
 
 ## Handoffs
 - [[2026-11-19-sye-6490-vault-state-and-next-ingest]] — AgentVault3 state and the C4–C23 OCR ingest plan; ingest completed 2026-11-19 (done)

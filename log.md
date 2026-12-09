@@ -185,3 +185,8 @@ type: log
 - agent: claude-code
 - what: Wrote the SEP as a Claude doc (requirements, architecture, life cycle and reviews, risk register, VCRM) and a 13-slide deck on the app and how the vault aids collaboration. Links on the project page. Committed on branch vault-ingest-2026-12-09, not master.
 - pages: [[ai-flashcards]], [[managing-system-development]], [[risk-management]], [[test-and-evaluation]]
+
+## [2026-12-09 13:00] ingest | sye-6490 | Group uploads: AGILE-STUDY SEP and Study Hub backup
+- agent: claude-code
+- what: Pulled 2 commits by wwm89575-star on master (web uploads at repo root): `Systems Engineering Plan UPDATED 11-30-26.docx` and `sye6490_study_hub_backup_with_history_v5.zip`. Read both; files left in place. New pages for the AGILE-STUDY plan, the study hub and the collaborator; linked from ai-flashcards and the profile. Work committed on branch vault-ingest-2026-12-09 (master merged in), not on master.
+- pages: [[agile-study]], [[sye6490-study-hub]], [[wwm89575-star]], [[ai-flashcards]], [[user-profile]]

@@ -71,6 +71,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - **Systems Engineering Plan** (2026-12-09, Claude doc): https://claude.ai/artifact/3akuKUiB2k4AXZ96de5DM7 — stakeholders, MOEs, 12 requirements R1–R12 with MOPs, architecture and interfaces, life cycle with TRR and release review gates, roles, risk register K1–K8, VCRM (8 of 12 pass fully), specialty engineering. Built from SEBoK (Planning, Risk Management, System Verification) and [[managing-system-development]].
 - **Presentation** "AI Flashcards & the Agent Vault" (2026-12-09, 13 slides): https://claude.ai/artifact/CdXNv5gUCwsSYntqDdTe4C — the app (problem, flow, phases, architecture, status) and how the vault aids collaboration (layers, working loop, benefits, a traced decision, vault as SE record).
 - Both are private to the owner until shared from their Share menu.
+- Related, from the group (2026-12-09 upload): a separate SEP for a different design, [[agile-study]], and the [[sye6490-study-hub]] (its confidence-weighted scoring and calibration quadrants could feed the confidence rating here). Which SEP the group submits is open.
 
 ## Stack
 - Next.js 16.4.6 (App Router, Cache Components, `proxy.ts` instead of middleware), React 19.3, TypeScript.
