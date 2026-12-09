@@ -28,7 +28,7 @@ Uploaded to the repo root on 2026-12-09 by GitHub user `wwm89575-star` ([[wwm895
 - **Roadmap:** a 15-day sprint: Phase 1 structure and storage (days 1–5), Phase 2 ingestion and schemas (6–10), Phase 3 quiz and remediation loop (11–15).
 
 ## How it relates to the other work
-- It is a **different system** from [[ai-flashcards]] (Next.js + Supabase + Vercel website, AI grading of free-text answers, FSRS). The Claude-doc SEP made on 2026-12-09 (link on [[ai-flashcards]]) covers the website, not AGILE-STUDY.
+- It is a **different system** from [[ai-flashcards]] (Next.js + Supabase + Vercel website, AI grading of free-text answers, FSRS). The Claude-doc SEP (link on [[ai-flashcards]]) now covers both: AGILE-STUDY as Approach A, the website as Approach B.
 - Shared ideas: rubric/grounded grading, weak-topic remediation, gamification (XP), spaced repetition, Claude + Gemini.
 - AGILE-STUDY's design is close to how this vault already works (Obsidian, wikilinks, Git): see [[study-buddy]] and the vault pattern in `AGENTS.md`.
 - > Updated 2026-12-09: the two SEPs are now merged into one (see Next steps). Still open: whether the group accepts the proposed baseline (deliver the web app, add A’s strongest parts later).
