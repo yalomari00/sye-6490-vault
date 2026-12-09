@@ -190,3 +190,8 @@ type: log
 - agent: claude-code
 - what: Pulled 2 commits by wwm89575-star on master (web uploads at repo root): `Systems Engineering Plan UPDATED 11-30-26.docx` and `sye6490_study_hub_backup_with_history_v5.zip`. Read both; files left in place. New pages for the AGILE-STUDY plan, the study hub and the collaborator; linked from ai-flashcards and the profile. Work committed on branch vault-ingest-2026-12-09 (master merged in), not on master.
 - pages: [[agile-study]], [[sye6490-study-hub]], [[wwm89575-star]], [[ai-flashcards]], [[user-profile]]
+
+## [2026-12-09 20:00] log | ai-flashcards | Merged the two SEPs; deck covers both approaches
+- agent: claude-code
+- what: SEP doc renamed "Systems Engineering Plan — AI Study System" and merged with the AGILE-STUDY group SEP (Approach A) alongside the web app (Approach B): comparison, A1–A6 requirements, A architecture diagram, A roadmap and commit baselines, tool roles, risks K9–K12, VCRM rows, weighted trade study (A 63, B 86, proposal for the group to confirm). Deck gained 3 slides (Two approaches, Approach A, Trade study) and B slides are labelled.
+- pages: [[ai-flashcards]], [[agile-study]]

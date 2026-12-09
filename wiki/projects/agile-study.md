@@ -31,13 +31,14 @@ Uploaded to the repo root on 2026-12-09 by GitHub user `wwm89575-star` ([[wwm895
 - It is a **different system** from [[ai-flashcards]] (Next.js + Supabase + Vercel website, AI grading of free-text answers, FSRS). The Claude-doc SEP made on 2026-12-09 (link on [[ai-flashcards]]) covers the website, not AGILE-STUDY.
 - Shared ideas: rubric/grounded grading, weak-topic remediation, gamification (XP), spaced repetition, Claude + Gemini.
 - AGILE-STUDY's design is close to how this vault already works (Obsidian, wikilinks, Git): see [[study-buddy]] and the vault pattern in `AGENTS.md`.
-- Open question: which SEP the group submits, or whether the two are merged. Not decided in the vault.
+- > Updated 2026-12-09: the two SEPs are now merged into one (see Next steps). Still open: whether the group accepts the proposed baseline (deliver the web app, add A’s strongest parts later).
 
 ## Status
 - Plan only; no AGILE-STUDY code is in the repo (no Python orchestrator, no `/Student_Profile/`, no `/Quests/`).
 
 ## Next steps
-- [ ] Group decides: one SEP (AGILE-STUDY or the website) or a merged plan.
+- [x] Merged into one SEP (2026-12-09, user request): https://claude.ai/artifact/3akuKUiB2k4AXZ96de5DM7 — AGILE-STUDY is Approach A there.
+- [ ] Group confirms the trade study scores (A 63, B 86) and records the merged baseline as a decision.
 
 ## History
 - 2026-11-30 — SEP written by the group (date in the file name).
