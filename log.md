@@ -175,3 +175,8 @@ type: log
 - agent: claude-code
 - what: New decks accept DOCX, TXT and MD as well as PDF. The browser reads the text and uploads a .txt; the text is split into ~350-word parts that work like pages (cards cite the part, the study page shows it). Migration 006 run in Supabase (decks.source_type, bucket allows text/plain). Tested with unit checks, a fake AI and on localhost; not tested with a real AI key. Test guide step 2 updated.
 - pages: [[ai-flashcards]]
+
+## [2026-12-09 12:00] ingest | ai-flashcards | Pulled GitHub vault into local AgentVault3
+- agent: claude-code
+- what: Fast-forwarded local master to origin/master (21 commits: study buddy, ai-flashcards app Phases 1–3, 2 decisions, study-buddy tool page, AGENTS.md repo-relative root). Wiki pages were already compiled upstream; added the STE100, Jev and multi-machine preferences to the user profile. No secrets in the pulled files.
+- pages: [[ai-flashcards]], [[study-buddy]], [[2026-11-30-flashcards-stack]], [[2026-12-01-per-user-api-keys]], [[user-profile]]
