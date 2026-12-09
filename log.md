@@ -180,3 +180,8 @@ type: log
 - agent: claude-code
 - what: Fast-forwarded local master to origin/master (21 commits: study buddy, ai-flashcards app Phases 1–3, 2 decisions, study-buddy tool page, AGENTS.md repo-relative root). Wiki pages were already compiled upstream; added the STE100, Jev and multi-machine preferences to the user profile. No secrets in the pulled files.
 - pages: [[ai-flashcards]], [[study-buddy]], [[2026-11-30-flashcards-stack]], [[2026-12-01-per-user-api-keys]], [[user-profile]]
+
+## [2026-12-09 12:30] log | ai-flashcards | Systems Engineering Plan and presentation
+- agent: claude-code
+- what: Wrote the SEP as a Claude doc (requirements, architecture, life cycle and reviews, risk register, VCRM) and a 13-slide deck on the app and how the vault aids collaboration. Links on the project page. Committed on branch vault-ingest-2026-12-09, not master.
+- pages: [[ai-flashcards]], [[managing-system-development]], [[risk-management]], [[test-and-evaluation]]

@@ -2,7 +2,7 @@
 type: project
 status: active
 created: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-09
 tags: [project, study, flashcards, spaced-repetition, nextjs, supabase]
 aliases: [AI flashcard website, AI-graded flashcards]
 sources: [study/, study/web/index.html, study/lib.mjs, .claude/skills/study-buddy/SKILL.md]
@@ -66,6 +66,11 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - Run: `npm install` then `npm run dev` in `flashcards/` (needs `.env.local`, see `.env.example`). Preview entry `flashcards` in `.claude/launch.json` (port 4700).
 - **Live: https://ai-flashcards-umber.vercel.app** (Vercel project `ai-flashcards`, team `ai-project-6d7d`, Hobby, owner hasanm99; deployed 2026-11-30 with the Vercel CLI from a git-free copy, see `flashcards/README.md`). Settings saved in Vercel: Supabase URL and key (Config), `ANTHROPIC_API_KEY` (Secret, added by the user).
 - Supabase: project `ai-flashcards` (ref `acuktkfohzwonxqizseq`, free plan, org "HasanM99's Org"), made 2026-11-30. Migration run; Confirm email off. URL and publishable key are in `flashcards/.env.local`; the database password is with the user.
+
+## Deliverables
+- **Systems Engineering Plan** (2026-12-09, Claude doc): https://claude.ai/artifact/3akuKUiB2k4AXZ96de5DM7 — stakeholders, MOEs, 12 requirements R1–R12 with MOPs, architecture and interfaces, life cycle with TRR and release review gates, roles, risk register K1–K8, VCRM (8 of 12 pass fully), specialty engineering. Built from SEBoK (Planning, Risk Management, System Verification) and [[managing-system-development]].
+- **Presentation** "AI Flashcards & the Agent Vault" (2026-12-09, 13 slides): https://claude.ai/artifact/CdXNv5gUCwsSYntqDdTe4C — the app (problem, flow, phases, architecture, status) and how the vault aids collaboration (layers, working loop, benefits, a traced decision, vault as SE record).
+- Both are private to the owner until shared from their Share menu.
 
 ## Stack
 - Next.js 16.4.6 (App Router, Cache Components, `proxy.ts` instead of middleware), React 19.3, TypeScript.
