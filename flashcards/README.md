@@ -107,7 +107,7 @@ If the answer says something wrong, the grade is at most Hard.
 
 ## Study settings (Settings page)
 
-- **Number of cards** (5 to 40) and **level of detail** (Basic, Standard, Detailed) change the prompt for new decks only (`lib/cards.ts`).
+- **Maximum number of cards** (5 to 40; a limit, not a target) and **level of detail** (Basic, Standard, Detailed) change the prompt for new decks only (`lib/cards.ts`).
 - **New cards per day** and **reviews per day** apply to each deck. A day starts at midnight in the user's time zone (saved from the browser). The study page shows overdue reviews first, then new cards, within what is left of each limit (`lib/queries.ts`, `lib/day.ts`).
 
 ## Phase 2: confidence, voice, weak topics
@@ -128,7 +128,7 @@ If the answer says something wrong, the grade is at most Hard.
 
 **With a Jev key**, quick answers go to Jev too (`jevJudgeQuick` in `lib/jev.ts`). The answer key is in the state, and Jev answers yes/no questions: true/false and multiple choice get one question ("Is the chosen option correct?"); select all gets one question for each option ("Did the learner handle this option correctly?"), so partly correct still gives Hard; fill in the blank gets one question ("Does the answer mean the same as an accepted answer?"), so a synonym can count. A probability of 0.5 or more is yes. If Jev fails, the app shows an error and the learner tries again (no fallback). The feedback text is the card's explanation.
 
-A right quick answer is Good, or Easy when the learner chose "Very sure". The share of each format is set in Settings ("Question types", must total 100%); the AI gets exact counts (`mixCounts` in `lib/cards.ts`). Correct answers stay on the server until the learner answers. Appeals are possible for written answers and wrong fill-in-the-blank answers (the grader checks if the word means the same).
+A right quick answer is Good, or Easy when the learner chose "Very sure". The share of each format is set in Settings ("Question types", must total 100%); the AI gets the counts for a full deck (`mixCounts` in `lib/cards.ts`) and keeps about the same shares when it makes fewer cards. Correct answers stay on the server until the learner answers. Appeals are possible for written answers and wrong fill-in-the-blank answers (the grader checks if the word means the same).
 
 ## Study sessions (save progress)
 
@@ -153,3 +153,12 @@ See [testing/README.md](testing/README.md). Reports go in `testing/results/` (co
 - **DOCX, TXT and MD**: the browser reads the text (DOCX with `mammoth`), checks it (at least 50 words, at most 600,000 characters) and uploads it as a `.txt` file to the same storage bucket. `decks.source_type` is `text` (migration 006).
 - The text is split into numbered parts of about 350 words (`splitParts` in `lib/parts.ts`; the browser and the server use the same function). The AI gets the text with "[Part 1]", "[Part 2]" … markers and uses the part number as `source_page`. The study page shows **Show part N of the chapter**, with the text of that part.
 - Pictures and tables in a DOCX are not read. For a scan or a file with many pictures, use PDF.
+
+## What the cards test
+
+The rules are in `systemPrompt` in `lib/cards.ts`. They apply to every file type.
+
+- Cards test transferable concepts, mental models and decisions, not trivia about the source. Scenario, "why" and trade-off questions come first, in every format.
+- Advice becomes a direct action or scenario question. Analogies, stories, examples and code are teaching aids: the card asks about the rule behind them.
+- A card never refers to its source ("the speaker said", "according to the text"). `mentionsSource` finds such texts, and the small edit pass (the same one that shortens long sentences) rewrites them. This check never fails a deck. `source_quote` stays an exact quote.
+- The number of cards is a limit. A short file gives fewer cards. A file with no concept to test gives no cards, and the app shows a message.

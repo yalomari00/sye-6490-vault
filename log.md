@@ -180,3 +180,8 @@ type: log
 - agent: claude-code
 - what: Fast-forwarded local master to origin/master (21 commits: study buddy, ai-flashcards app Phases 1–3, 2 decisions, study-buddy tool page, AGENTS.md repo-relative root). Wiki pages were already compiled upstream; added the STE100, Jev and multi-machine preferences to the user profile. No secrets in the pulled files.
 - pages: [[ai-flashcards]], [[study-buddy]], [[2026-11-30-flashcards-stack]], [[2026-12-01-per-user-api-keys]], [[user-profile]]
+
+## [2026-12-24 17:08] log | ai-flashcards | Concept-first card rules, card count is a maximum
+- agent: claude-code
+- what: Card prompt rewritten from the user's rules: test transferable concepts, scenarios and trade-offs; no references to the source medium; examples and code only illustrate a rule. Card count is now a limit (0 cards possible, with a message). Texts that mention the source go to the small edit pass, which never fails a deck. Settings text and README updated. Tested with a fake AI (19 checks); card quality not tested with a real AI key.
+- pages: [[ai-flashcards]]

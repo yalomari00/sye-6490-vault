@@ -2,7 +2,7 @@
 type: project
 status: active
 created: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-24
 tags: [project, study, flashcards, spaced-repetition, nextjs, supabase]
 aliases: [AI flashcard website, AI-graded flashcards]
 sources: [study/, study/web/index.html, study/lib.mjs, .claude/skills/study-buddy/SKILL.md]
@@ -87,6 +87,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - **Phase 3 (2026-12-01)**: teach it back (`/decks/[id]/teach`, the user's AI plays a confused student, max 12 messages, feedback lists explained / missed / wrong points) and boss battle (`/decks/[id]/boss`, 10 weakest cards, 3 lives, combo XP, gold/silver/bronze medal, best score in the browser; quick questions only when the user has no key). Tested locally: a full won battle (bronze, 80 XP) and a lost battle with a temporary quick-question deck (since deleted); teach page and topic picker up to the AI call. **Not tested with a real AI key:** the teach-it-back chat and written answers in the boss battle.
 - **Jev grades all answers (2026-12-01, user request)**: with a Jev key, quick formats (true/false, multiple choice, select all, fill in the blank) go to Jev too (`jevJudgeQuick`, answer key in the state, yes/no questions; per-option questions for select all). Without a Jev key: the user's AI grades written answers and code checks quick answers. Tested with fake Jev replies (7 cases incl. partial select-all, cloze synonym, 401 error) and on localhost without a Jev key (instant check, session marks the card done). **Not tested with a real Jev key.**
 - **More chapter formats (2026-12-01, user request)**: DOCX, TXT and MD next to PDF. The browser reads the text (DOCX with `mammoth` 1.13) and uploads it as `.txt` (bucket now allows `text/plain`; `decks.source_type`, migration 006 run in Supabase). Text is split into ~350-word numbered parts (`lib/parts.ts`) that work like pages: the AI cites the part number, the study page shows "Show part N". Tested: splitter (6 cases), card writer with a fake AI (parts sent, fix pass, part range), localhost upload of DOCX and MD up to the AI-key check, wrong type and too-short file refused, part viewer with a temporary text deck (since deleted). **Not tested: card writing from text with a real AI key.**
+- **Concept-first card rules (2026-12-24, user request)**: new prompt rules in `flashcards/lib/cards.ts` (see "What the cards test" in `flashcards/README.md`). The card count is now a maximum (before: about the number, 70–130%, and fewer cards failed the check); 0 cards is possible and shows a message. Texts that refer to the source go to the small edit pass. Tested with a fake AI (19 checks). **Not tested with a real AI key: the quality of the new cards.** Decks made before this date keep their old cards.
 - **Manual UI test (2026-12-01)**: guide in `flashcards/testing/README.md` (10 short tests), report template `flashcards/testing/results/_TEMPLATE.md`; reports go in `flashcards/testing/results/YYYY-MM-DD-name.md`.
 
 ## Next steps
@@ -103,6 +104,7 @@ must stop being tied to SYE 6490 (23 fixed chapters, `notes.json`).
 - [[2026-11-30-flashcards-stack]] — own website: Next.js + Supabase + Vercel, Claude for cards, Jev for grading, ts-fsrs
 
 ## Lessons / gotchas
+- **Cards test concepts, not source trivia (user requirement, 2026-12-24):** never refer to the source medium in a card, no "what did the source say" questions, examples and code only illustrate a rule, scenario/why/trade-off questions first, and the card count is a limit. Any new card prompt must follow these rules.
 - **ASD-STE100 everywhere (user requirement, 2026-12-01):** every Claude prompt includes `STE_RULES` from `flashcards/lib/ste.ts` (cards, fix pass, feedback, appeal replies); `source_quote` is exempt (exact quote). Sentences over 25 words in a card go to a small text-only "shorten" pass; the deck is kept even if a few stay long (an early version failed a whole deck on one long sentence). The app's own screen text is also written in STE (no contractions, no -ing forms, active voice). Any new text or prompt must follow the same rules.
 - Jev API: official reference at https://docs.typesafe.ai/api (OpenAPI 0.2.0). Question types are `noul` (yes/no probability), `choice`, `score`, `box`; third-party pages (Vercel AI Gateway) call the yes/no type `boolean`, TypeSafe's own API calls it `noul`.
 - The grade is computed from the rubric points the grader marks as met (weighted share; a wrong statement caps it at Hard), not from the model's overall impression. Rules in `flashcards/README.md`.

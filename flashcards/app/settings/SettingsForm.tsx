@@ -44,9 +44,9 @@ const MIX_PRESETS: { label: string; mix: QuestionMix }[] = [
 ];
 
 const DETAIL_CHOICES: { id: CardDetail; label: string; text: string }[] = [
-  { id: "basic", label: "Basic", text: "Only the main ideas and the key terms. Short answers." },
+  { id: "basic", label: "Basic", text: "Only the most important ideas. Short answers." },
   { id: "standard", label: "Standard", text: "The main ideas, with why, how and compare questions." },
-  { id: "detailed", label: "Detailed", text: "The main ideas and the details: numbers, examples, lists and steps." },
+  { id: "detailed", label: "Detailed", text: "The main ideas and also the conditions, exceptions, steps and trade-offs." },
 ];
 
 function NumberField({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
@@ -134,10 +134,10 @@ export default function SettingsForm({
       </section>
 
       <section className="panel stack">
-        <h2>Cards from a PDF</h2>
+        <h2>New cards</h2>
         <NumberField
-          label="Number of cards"
-          hint="The AI makes about this number of cards for each chapter: 5 to 40."
+          label="Maximum number of cards"
+          hint="5 to 40 for each file. The AI makes fewer cards when the file has few different concepts."
           value={prefs.card_count}
           min={5}
           max={40}

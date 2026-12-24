@@ -67,6 +67,8 @@ export async function POST(request: NextRequest) {
       mix: settings.prefs.question_mix,
     });
 
+    if (!cards.length) throw new Error("The file has no concepts to test, so there are no cards. Try a different file.");
+
     const { error: insError } = await supabase.from("cards").insert(
       cards.map((c, i) => ({ ...c, deck_id: deck.id, position: i })),
     );

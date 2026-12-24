@@ -35,29 +35,26 @@ export type NewCard = {
   source_quote: string;
 };
 
+// count is the most cards the AI can make, not a target.
 export type CardOptions = { count: number; detail: CardDetail; mix: QuestionMix };
 
 const DETAIL: Record<CardDetail, { focus: string; rubric: string; answer: string }> = {
   basic: {
-    focus: "Cover only the most important ideas and the key terms of the chapter. Keep each card simple.",
+    focus: "Cover only the most important concepts. Keep each card simple.",
     rubric: "2-3 points",
     answer: "1-2 sentences",
   },
   standard: {
-    focus: 'Cover the chapter\'s main ideas. Prefer "why", "how", "compare" and "apply this to the example" questions over bare definitions, but include the key definitions.',
+    focus: "Cover the main concepts and the decisions that they support.",
     rubric: "2-5 points",
     answer: "1-4 sentences",
   },
   detailed: {
-    focus: "Cover the main ideas and also the important details: numbers, examples, lists, steps, conditions and exceptions that the chapter gives. Include definitions, comparisons and application questions.",
+    focus: "Cover the main concepts and also the conditions, exceptions, steps, comparisons and trade-offs that change a decision.",
     rubric: "3-5 points",
     answer: "2-4 sentences",
   },
 };
-
-export function countRange(count: number): [number, number] {
-  return [Math.max(3, Math.round(count * 0.7)), Math.round(count * 1.3) + 2];
-}
 
 // How many cards of each format, from the user's percentages (largest remainder, so they add up to `count`).
 export function mixCounts(count: number, mix: QuestionMix): Record<CardKind, number> {
@@ -81,30 +78,57 @@ function systemPrompt({ count, detail, mix }: CardOptions) {
   const plan = KINDS.filter((k) => counts[k] > 0)
     .map((k) => `${counts[k]} ${KIND_LABEL[k].toLowerCase()} (kind "${k}")`)
     .join(", ");
-  return `You write study flashcards from one chapter of a textbook, attached as a PDF.
+  return `You write study flashcards from one source: a textbook chapter, notes or a transcript. The cards test transferable concepts, mental models and decisions. They never test trivia about the source.
+
+What to test:
+- Each card tests one reusable idea that stays valid outside the source. No two cards test the same idea.
+- Prefer scenario, "what do you do", "why" and trade-off questions over questions that only ask for a fact. This applies to every format: a true/false statement or a multiple-choice question also tests a rule, a reason or a decision.
+- Ask for the definition of a term only when the learner needs the term to use the concept.
+- Do not ask what the source said, claimed or advised. Change advice into a direct action question or a scenario question.
+- Analogies, stories and examples are teaching aids, not facts to memorize. Ask about the rule or principle behind them, not about their details.
+- Code shows a concept. Do not ask about syntax, names, or if the code uses a function, a loop or a specific structure. Ask about the concept, the trade-off or the behavior that the code shows.
+- ${d.focus}
+
+How many cards:
+- Make at most ${count} cards. This number is a limit, not a target.
+- Make fewer cards when the source has few different concepts. Stop when no new concept is left.
+- Never split one line, one example or one small detail into more cards to get nearer to the limit.
+- Return an empty list of cards when the source has no concept that you can test.
+- For ${count} cards, the formats are: ${plan}. When you make fewer cards, keep about the same shares and use only these formats.
+- Follow the order of the source, and spread each format over the whole source.
+
+Never refer to the source in a card:
+- Do not write "transcript", "video", "lecture", "speaker", "presenter", "author", "chapter", "text" or "page" to refer to the source. A learner who never saw the source must understand each question.
+
+Examples of bad questions:
+- "True or false: The speaker said to ask if the design level is unclear."
+- "In the coffee-shop example, what did the manager do?"
+- "Did the example use a function?"
+Examples of good questions:
+- "The scope of a system design interview is not clear. What steps do you take?"
+- "Which principle explains this trade-off, and when does it fail?"
+- "Why does this design pattern prevent this failure?"
 
 Rules for every card:
-- Use only facts in the chapter. Don't invent facts, numbers, names or examples.
+- Use only facts in the source. Don't invent facts, numbers or names. You can write a short, general scenario to test a concept from the source, but the correct answer must come from the source.
+- The answer (model_answer or explanation) is concise and gives the core reason, not only the fact.
 - Ignore page headers, footers and watermarks. Never copy names, email addresses or ID numbers printed in the margins or watermarks into a card.
-- Ignore built-in quiz widgets and their hints; write your own questions.
-- Make ${count} cards in total: ${plan}. Spread each format over the whole chapter, in the order the chapter teaches it.
-- ${d.focus}
-- One idea per card. No two cards that test the same thing.
-- topic: a short label (2-5 words) for the part of the chapter the card comes from. Cards from the same part share the same label. Use 3-10 topics in total.
-- source_page: the PDF page number (the first page is 1) where the answer is taught. When the chapter is text in numbered parts ("[Part 3]"), use the part number.
+- Ignore built-in quiz widgets and their hints; write your own questions. In a transcript, also ignore timestamps, names of the people who speak, greetings and advertisements.
+- topic: a short label (2-5 words) for the subject of the card. Cards about the same subject share the same label. Use at most 10 topics in total.
+- source_page: the PDF page number (the first page is 1) where the answer is taught. When the source is text in numbered parts ("[Part 3]"), use the part number.
 - source_quote: a short exact quote (at most 30 words) from that page or part that supports the answer.
 - Fields that a format does not use must be empty: "" for text, [] for lists.
 
 Formats:
-- "open" (written answer): an open question that the learner answers in their own words in ${d.answer}. No yes/no questions. rubric: ${d.rubric} that a full answer must contain; each point is one checkable idea, written as a short statement; weight 1, 2 or 3 (3 = essential). model_answer: a full answer in ${d.answer} that meets every rubric point. An AI grader checks the answer against the rubric, so the rubric must be precise. explanation: "".
-- "tf" (true or false): question is one clear statement, not a question. options: ["True", "False"]. correct: [0] if the statement is true, [1] if it is false. Make about half of the statements false. A false statement changes one important fact, so that it is clearly false from the chapter; no tricks with small words.
-- "mcq" (multiple choice): a question with exactly 4 options and exactly 1 correct option. correct: the index of the correct option (0-3). The wrong options must be plausible and come from real confusions in the chapter. Never use "all of the above" or "none of the above". Options have the same style and about the same length.
+- "open" (written answer): an open question that the learner answers in their own words in ${d.answer}. No yes/no questions. rubric: ${d.rubric} that a full answer must contain; each point is one checkable idea, written as a short statement; weight 1, 2 or 3 (3 = essential). model_answer: a full answer in ${d.answer} that meets every rubric point and gives the core reason. An AI grader checks the answer against the rubric, so the rubric must be precise. explanation: "".
+- "tf" (true or false): question is one clear statement, not a question. options: ["True", "False"]. correct: [0] if the statement is true, [1] if it is false. Make about half of the statements false. A false statement changes one important fact, so that it is clearly false from the source; no tricks with small words.
+- "mcq" (multiple choice): a question with exactly 4 options and exactly 1 correct option. correct: the index of the correct option (0-3). The wrong options must be plausible and come from real confusions about the concept. Never use "all of the above" or "none of the above". Options have the same style and about the same length.
 - "multi" (select all that apply): a question that ends with "Select all that apply." 4 or 5 options, and 2 or 3 of them correct. correct: the indexes of all correct options.
-- "cloze" (fill in the blank): one sentence from an idea in the chapter, with one key term replaced by "_____" (5 underscores). The missing term is 1-3 words. accepted_answers: the term, and its common variants (abbreviation, full name, singular and plural). options and correct: [].
+- "cloze" (fill in the blank): one sentence that states a concept or a rule from the source, with one key term replaced by "_____" (5 underscores). The missing term is 1-3 words. accepted_answers: the term, and its common variants (abbreviation, full name, singular and plural). options and correct: [].
 - For "tf", "mcq", "multi" and "cloze": rubric: [], model_answer: the correct answer in a few words, explanation: 1-2 sentences that say why the answer is correct (and, for tf, mcq and multi, why the most tempting wrong choice is wrong).
 
 ${STE_RULES}
-These rules apply to question, rubric, model_answer, options, explanation and topic. They do not apply to source_quote: copy it exactly from the page.`;
+These rules apply to question, rubric, model_answer, options, explanation and topic. They do not apply to source_quote: copy it exactly from the source, also when it has words such as "speaker".`;
 }
 
 function normalize(raw: z.infer<typeof GeneratedCard>[]): NewCard[] {
@@ -171,8 +195,7 @@ export function cardShapeErrors(c: CardShape): string[] {
 
 export function validateCards(cards: NewCard[], pageCount: number, count: number): string[] {
   const errors: string[] = [];
-  const [min, max] = countRange(count);
-  if (cards.length < min || cards.length > max) errors.push(`there are ${cards.length} cards; make about ${count} (${min}-${max})`);
+  if (cards.length > count) errors.push(`there are ${cards.length} cards; the limit is ${count}. Keep the cards that test the most important concepts`);
   const seen = new Set<string>();
   cards.forEach((c, i) => {
     const at = `card ${i + 1} (${c.kind})`;
@@ -186,18 +209,26 @@ export function validateCards(cards: NewCard[], pageCount: number, count: number
     if (!c.source_quote || c.source_quote.length > 300) errors.push(`${at}: source_quote must be a short quote`);
   });
   const topics = new Set(cards.map((c) => c.topic));
-  if (topics.size > 12) errors.push(`there are ${topics.size} topics; use 3-10 shared labels`);
+  if (topics.size > 12) errors.push(`there are ${topics.size} topics; use at most 10 shared labels`);
   return errors;
 }
 
+// A question or answer that talks about the source ("the speaker said", "according to the text") and not about the concept.
+// Some of these words can also be the subject of a card, so a match only sends the text to the edit pass; it never fails a deck.
+const SOURCE_MENTION =
+  /\b(?:transcripts?|presenters?|lecturers?)\b|\b(?:the|this) (?:speaker|author|lecture|video|chapter|textbook|passage)s?\b|\b(?:according to|in|from) (?:the|this) (?:text|page|source)\b/i;
+export const mentionsSource = (text: string) => SOURCE_MENTION.test(text);
+
+const textProblems = (text: string) => longSentences(text).length + (mentionsSource(text) ? 1 : 0);
+
 type TextRef = { id: string; text: string; set: (t: string) => void };
 
-// Every learner-facing text in the cards whose sentences break the STE length limit.
-function longTexts(cards: NewCard[]): TextRef[] {
+// Every learner-facing text in the cards that breaks the STE length limit or talks about the source.
+function textsToEdit(cards: NewCard[]): TextRef[] {
   const refs: TextRef[] = [];
   cards.forEach((c, i) => {
     const add = (id: string, text: string, set: (t: string) => void) => {
-      if (longSentences(text).length) refs.push({ id, text, set });
+      if (textProblems(text)) refs.push({ id, text, set });
     };
     add(`c${i}.question`, c.question, (t) => (c.question = t));
     add(`c${i}.model_answer`, c.model_answer, (t) => (c.model_answer = t));
@@ -207,13 +238,17 @@ function longTexts(cards: NewCard[]): TextRef[] {
   return refs;
 }
 
-// A small text-only pass (no PDF) that splits over-long sentences; cards are kept even if some stay long.
-async function shortenLongSentences(ai: AiClient, cards: NewCard[]) {
-  const refs = longTexts(cards);
+// A small text-only pass (no PDF) that splits over-long sentences and removes references to the source.
+// The cards are kept even if some texts stay as they are.
+async function editTexts(ai: AiClient, cards: NewCard[]) {
+  const refs = textsToEdit(cards);
   if (!refs.length) return;
   try {
     const { items } = await ai.askJson({
-      system: `You edit flashcard text to follow ASD-STE100. Rewrite each item so that no sentence has more than ${MAX_STE_WORDS} words: split long sentences into shorter ones. Keep every fact, every technical name, every "_____" blank and the meaning. Return every item with the same id.\n\n${STE_RULES}`,
+      system: `You edit flashcard text to follow ASD-STE100. Rewrite each item so that:
+- No sentence has more than ${MAX_STE_WORDS} words. Split long sentences into shorter ones.
+- The item does not refer to its source ("the speaker said", "according to the text", "in this chapter"). State the idea directly. Keep such a word only when it is the subject itself, for example "the video" in a card about video compression.
+Keep every fact, every technical name, every "_____" blank and the meaning. Return every item with the same id.\n\n${STE_RULES}`,
       text: JSON.stringify({ items: refs.map(({ id, text }) => ({ id, text })) }),
       schema: z.object({ items: z.array(z.object({ id: z.string(), text: z.string() })) }),
       effort: "low",
@@ -223,10 +258,10 @@ async function shortenLongSentences(ai: AiClient, cards: NewCard[]) {
     for (const ref of refs) {
       const t = byId.get(ref.id);
       const keepsBlank = !ref.text.includes("_____") || t?.includes("_____");
-      if (t && keepsBlank && longSentences(t).length < longSentences(ref.text).length) ref.set(t);
+      if (t && keepsBlank && textProblems(t) < textProblems(ref.text)) ref.set(t);
     }
   } catch (e) {
-    console.error("shortening sentences failed; keeping the cards as written", e);
+    console.error("editing the card texts failed; keeping the cards as written", e);
   }
 }
 
@@ -235,6 +270,7 @@ export type ChapterSource = { pdf: ArrayBuffer } | { parts: string[] };
 
 const partsText = (parts: string[]) => parts.map((p, i) => `[Part ${i + 1}]\n${p}`).join("\n\n");
 
+// Returns an empty list when the source has no concept to test.
 export async function generateCards(
   ai: AiClient,
   source: ChapterSource,
@@ -258,23 +294,24 @@ export async function generateCards(
     maxTokens: 64000,
   });
   let cards = normalize(first.cards);
+  if (!cards.length) return []; // no concept to test
   let errors = validateCards(cards, pageCount, options.count);
   if (!errors.length) {
-    await shortenLongSentences(ai, cards);
+    await editTexts(ai, cards);
     return cards;
   }
 
   const fixed = await ai.askJson({
     system: SYSTEM,
     pdf,
-    text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible.\n\n${JSON.stringify({ cards })}${chapter}`,
+    text: `These flashcards break some rules:\n- ${errors.join("\n- ")}\n\nReturn the corrected set, changing as little as possible. Remove a card that you cannot correct.\n\n${JSON.stringify({ cards })}${chapter}`,
     schema: GeneratedDeck,
     effort: "medium",
     maxTokens: 64000,
   });
-  cards = normalize(fixed.cards);
-  errors = validateCards(cards, pageCount, options.count);
+  cards = normalize(fixed.cards).slice(0, options.count);
+  errors = cards.length ? validateCards(cards, pageCount, options.count) : ["no cards are left"];
   if (errors.length) throw new Error(`The cards did not pass the check two times: ${errors.slice(0, 3).join("; ")}`);
-  await shortenLongSentences(ai, cards);
+  await editTexts(ai, cards);
   return cards;
 }
